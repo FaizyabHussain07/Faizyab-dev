@@ -4,7 +4,7 @@
  * The canonical origin is intentionally a single constant so that metadata,
  * the sitemap, the RSS feed and internal links can never drift apart.
  */
-export const SITE_URL = 'https://www.faizyab.me'
+export const SITE_URL = 'https://faizyab.me'
 
 export const SITE = {
   url: SITE_URL,

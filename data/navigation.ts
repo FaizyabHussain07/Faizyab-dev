@@ -4,16 +4,17 @@ export type NavItem = {
 }
 
 export const navigation: NavItem[] = [
+  { label: 'Home', href: '/' },
   { label: 'About', href: '/about' },
-  { label: 'Work', href: '/work' },
-  { label: 'Projects', href: '/projects' },
-  { label: 'Services', href: '/services' },
-  { label: 'Writing', href: '/writing' },
   { label: 'Contact', href: '/contact' },
+  { label: 'Services', href: '/services' },
+  { label: 'Blog', href: '/blog' },
 ]
 
 /** Secondary links shown in the footer. */
 export const footerNav: NavItem[] = [
+  { label: 'Products', href: '/products' },
+  { label: 'Work', href: '/work' },
   { label: 'Now', href: '/now' },
   { label: 'Uses', href: '/uses' },
 ]

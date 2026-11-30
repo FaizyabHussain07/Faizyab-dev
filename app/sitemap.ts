@@ -15,9 +15,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/`, changeFrequency: 'monthly', priority: 1 },
     { url: `${SITE_URL}/about`, changeFrequency: 'yearly', priority: 0.7 },
     { url: `${SITE_URL}/work`, changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${SITE_URL}/projects`, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${SITE_URL}/products`, changeFrequency: 'weekly', priority: 0.9 },
     { url: `${SITE_URL}/services`, changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${SITE_URL}/writing`, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${SITE_URL}/blog`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${SITE_URL}/now`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${SITE_URL}/uses`, changeFrequency: 'yearly', priority: 0.4 },
     { url: `${SITE_URL}/contact`, changeFrequency: 'yearly', priority: 0.6 },
@@ -25,7 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const projectPages: MetadataRoute.Sitemap = publishedProjects.map(
     (project) => ({
-      url: `${SITE_URL}/projects/${project.slug}`,
+      url: `${SITE_URL}/products/${project.slug}`,
       lastModified: project.updated
         ? new Date(`${project.updated}-01T00:00:00Z`)
         : undefined,
@@ -36,7 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const articlePages: MetadataRoute.Sitemap = getPublishedArticles().map(
     (article) => ({
-      url: `${SITE_URL}/writing/${article.slug}`,
+      url: `${SITE_URL}/blog/${article.slug}`,
       lastModified: new Date(
         `${article.updatedAt ?? article.date}T00:00:00Z`
       ),

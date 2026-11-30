@@ -12,7 +12,7 @@ import { SITE, SITE_URL } from '@/lib/site'
 type MetadataInput = {
   title: string
   description: string
-  /** Site-relative path, e.g. "/projects/formivo". */
+  /** Site-relative path, e.g. "/products/formivo". */
   path: string
   /** "website" for listings, "article" for posts. */
   type?: 'website' | 'article'
@@ -21,6 +21,7 @@ type MetadataInput = {
   tags?: string[]
   images?: string[]
   noIndex?: boolean
+  absoluteTitle?: boolean
 }
 
 export function buildMetadata({
@@ -33,6 +34,7 @@ export function buildMetadata({
   tags,
   images,
   noIndex,
+  absoluteTitle,
 }: MetadataInput): Metadata {
   const url = new URL(path, SITE_URL).toString()
   const ogImages = images?.length
@@ -52,10 +54,13 @@ export function buildMetadata({
       ]
 
   return {
-    title,
+    title: absoluteTitle ? { absolute: title } : title,
     description,
     alternates: {
       canonical: url,
+      languages: {
+        'en-US': url,
+      },
     },
     ...(noIndex ? { robots: { index: false, follow: false } } : {}),
     openGraph: {
@@ -69,7 +74,7 @@ export function buildMetadata({
       ...(type === 'article'
         ? {
             publishedTime,
-            modifiedTime,
+            modifiedTime: modifiedTime ?? publishedTime,
             authors: [SITE.author],
             tags,
           }

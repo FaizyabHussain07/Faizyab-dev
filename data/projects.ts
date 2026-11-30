@@ -26,6 +26,7 @@ export const projects: Project[] = [
     technologies: ['Next.js', 'TypeScript', 'PostgreSQL', 'Telegram API', 'OAuth'],
     liveUrl: 'https://app-telecloud.vercel.app/',
     repoUrl: 'https://github.com/FaizyabHussain07/telecloud',
+    relatedArticles: ['telegram-as-file-storage', 'folder-trees-in-postgres'],
     role: 'Solo build',
     contribution:
       'I designed the product, the data model and the interface, and I wrote the application end to end: authentication, file handling, search, sharing and the installable web app shell.',
@@ -69,8 +70,29 @@ export const projects: Project[] = [
     started: '2026-10',
     updated: '2026-10',
     technologies: ['Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'REST API'],
-    liveUrl: 'https://formivo-three.vercel.app/',
+    logo: '/logos/formivo.png',
+    liveUrl: 'https://formivo.faizyab.me/',
     repoUrl: 'https://github.com/FaizyabHussain07/formivo',
+    hideRepoLink: true,
+    extraLinks: [
+      {
+        label: 'Official Agent Skill',
+        href: 'https://github.com/FormivoDev/skills',
+      },
+    ],
+    relatedArticles: [
+      'formivo-endpoint-contract',
+      'formivo-row-level-security',
+      'formivo-spam-handling',
+      'formivo-lead-dashboard',
+      'formivo-idempotent-submissions',
+      'formivo-form-endpoint-architecture',
+      'agent-skills-for-coding-agents',
+      'formivo-agent-skill-installation',
+      'designing-a-reliable-agent-skill',
+      'agent-skill-security-boundaries',
+      'testing-and-maintaining-agent-skills',
+    ],
     role: 'Solo build',
     contribution:
       'I am building Formivo on my own: the ingestion API, the lead model, the dashboard, and the per-client access model that keeps one client from seeing another client\'s submissions.',
@@ -111,7 +133,9 @@ export const projects: Project[] = [
     category: 'product',
     status: 'concept',
     technologies: ['React', 'Node.js', 'REST API', 'AI APIs'],
+    logo: '/logos/devpass.png',
     liveUrl: 'https://devpass-app.vercel.app/',
+    relatedArticles: ['verified-developer-passport-design'],
     role: 'Founder and sole builder',
     statusNote:
       'The live site is a marketing page with a waitlist. Sign-in, dashboard and demo routes are not available yet, so the product cannot be used today.',
@@ -156,8 +180,13 @@ export const projects: Project[] = [
       'Vercel Serverless Functions',
       'SHA-256',
     ],
+    logo: '/logos/paste-link-pro.png',
     liveUrl: 'https://paste-link-pro.vercel.app/',
     repoUrl: 'https://github.com/FaizyabHussain07/paste-link',
+    relatedArticles: [
+      'expiring-secrets-redis-ttl',
+      'hashing-passwords-in-the-browser',
+    ],
     role: 'Solo build',
     contribution:
       'I designed and built the whole thing: the editor, the viewer, the password gate, the QR flow, the API and the serverless functions behind it.',
@@ -211,6 +240,7 @@ export const projects: Project[] = [
       'Tailwind CSS',
       'TypeScript',
     ],
+    logo: '/logos/slik.svg',
     liveUrl: 'https://slik-dev.vercel.app/',
     repoUrl: 'https://github.com/FaizyabHussain07/slik-engine',
     extraLinks: [
@@ -218,6 +248,7 @@ export const projects: Project[] = [
       { label: 'Documentation', href: 'https://slik-dev.vercel.app/docs' },
       { label: 'Website source', href: 'https://github.com/FaizyabHussain07/slik-dev-web' },
     ],
+    relatedArticles: ['designing-a-cli-scaffolder'],
     role: 'Creator and maintainer',
     statusNote:
       'The CLI is published and installable. The published README currently marks the Next.js 15 and Vanilla HTML stacks, and the Mono theme, as still to come.',
@@ -263,11 +294,13 @@ export const projects: Project[] = [
     started: '2026-01',
     updated: '2026-05',
     technologies: ['HTML', 'Tailwind CSS', 'JavaScript', 'JSON'],
+    logo: '/logos/web-template-hub.svg',
     liveUrl: 'https://web-template-hub.netlify.app/',
     repoUrl: 'https://github.com/FaizyabHussain07/website-template-hub',
     extraLinks: [
       { label: 'Live demo gallery', href: 'https://faizyabhussain07.github.io/website-template-hub/' },
     ],
+    relatedArticles: ['template-gallery-live-previews'],
     role: 'Creator and maintainer',
     contribution:
       'I designed the templates and component library, built the discovery and filtering interface, and wrote the script that syncs metadata and packages the library.',
@@ -298,6 +331,140 @@ export const projects: Project[] = [
     published: true,
   },
   {
+    name: 'OpenYouClips',
+    slug: 'openyouclips',
+    summary:
+      'A free, open-source AI video-clipping workspace for turning long videos into captioned social clips.',
+    description:
+      'OpenYouClips is an AI-powered video clipping tool built around a creator workflow. It accepts a YouTube URL or an uploaded video, helps identify clip-worthy moments, and provides tools for word-synced captions, 9:16 smart reframing, and export-ready creator packs. The project is public and open source.',
+    category: 'product',
+    status: 'prototype',
+    technologies: [
+      'React 19',
+      'TypeScript',
+      'Tailwind CSS 4',
+      'Node.js',
+      'Express',
+      'Vite',
+      'Gemini API',
+      'FFmpeg',
+      'FFprobe',
+      'YouTube APIs',
+      'Multer',
+      'JSZip',
+    ],
+    repoUrl: 'https://github.com/FaizyabHussain07/OpenYouClips',
+    role: 'Creator and developer',
+    statusNote:
+      'The source repository is public. No hosted product deployment is linked here yet.',
+    contribution:
+      'I built the project as an open-source creator tool, bringing together video processing, AI-assisted clipping, caption editing, smart reframing, and export workflows.',
+    problem:
+      'Long-form video is expensive to turn into short social content. Creators need a faster way to find moments, reframe them for vertical feeds, add accurate captions, and export everything without stitching together several separate tools.',
+    goals: [
+      'Make AI-assisted clipping accessible without a paid subscription.',
+      'Keep the editing workflow focused on captions, framing, and export.',
+      'Support both YouTube URLs and locally uploaded video files.',
+    ],
+    implementation: [
+      'The workspace supports YouTube links and uploaded MP4, MOV, WebM, and MKV files.',
+      'FFmpeg and FFprobe handle video inspection and media processing.',
+      'The editor includes word-synced captions and 9:16 smart reframing controls.',
+      'Creator exports can include MP4 clips, SRT captions, and a ZIP package.',
+    ],
+    results: [
+      'The application source is publicly available on GitHub as an open-source project.',
+    ],
+    published: true,
+  },
+  {
+    name: 'StackForge',
+    slug: 'stackforge',
+    summary:
+      'A 3D precision-stacking web game with procedural slicing and persistent leaderboards.',
+    description:
+      'StackForge 3D is a browser-based arcade game built around timing and precision. Players stack moving blocks on a narrow tower while the game increases speed, introduces visual themes, and records scores through a Firebase-backed leaderboard. The project also includes replay sharing, victory cards, and responsive keyboard, gamepad, and touch controls.',
+    category: 'web-app',
+    status: 'prototype',
+    technologies: [
+      'React 19',
+      'TypeScript',
+      'Tailwind CSS',
+      'Three.js',
+      'Firebase Authentication',
+      'Cloud Firestore',
+      'Web Audio API',
+      'Vite',
+    ],
+    repoUrl: 'https://github.com/FaizyabHussain07/StackForge',
+    role: 'Creator and developer',
+    statusNote:
+      'The game repository is public. No hosted game deployment is linked here yet.',
+    contribution:
+      'I built the 3D game, its procedural slicing system, visual themes, audio feedback, leaderboard integration, and replay-sharing experience.',
+    problem:
+      'A simple browser game still needs tight feedback, responsive controls, and a reason to replay. StackForge combines a familiar stacking mechanic with 3D presentation and social score sharing.',
+    goals: [
+      'Create a precise, replayable arcade loop with increasing difficulty.',
+      'Make the same game work well with keyboard, gamepad, and touch.',
+      'Give players a polished way to share scores and replays.',
+    ],
+    implementation: [
+      'Three.js renders the 3D tower, moving blocks, slicing effects, and camera behaviour.',
+      'Procedural slicing removes the overhang after each placement and increases the challenge over time.',
+      'Firebase Authentication and Cloud Firestore support player identity and leaderboard records.',
+      'Web Audio provides sound effects, while the interface includes themes, victory cards, and replay sharing.',
+    ],
+    results: [
+      'The game source and project documentation are publicly available on GitHub.',
+    ],
+    published: true,
+  },
+  {
+    name: 'LinkScope',
+    slug: 'linkscope',
+    summary:
+      'A privacy-first link intelligence tool for inspecting metadata, SEO signals, and social previews.',
+    description:
+      'LinkScope helps developers, marketers, and SEO specialists understand how a URL appears across search and social platforms. It inspects Open Graph and Twitter metadata, images, and SEO signals, then generates ready-to-use metadata code. Bulk inspection, comparison, JSON and CSV exports, SSRF protection, and transient processing make it suitable for repeatable technical audits.',
+    category: 'developer-tool',
+    status: 'in-development',
+    technologies: [
+      'Next.js 16',
+      'TypeScript',
+      'Tailwind CSS 4',
+      'shadcn/ui',
+      'Lucide React',
+      'Cheerio',
+      'Zod',
+      'Vitest',
+      'Playwright',
+    ],
+    liveUrl: 'https://linkscope.faizyab.me/',
+    repoUrl: 'https://github.com/FaizyabHussain07/linkscope',
+    role: 'Creator and developer',
+    contribution:
+      'I built the inspection pipeline, metadata extraction and generation, bulk workflow, comparison views, export formats, and the security boundary around URL fetching.',
+    problem:
+      'A shared link can look different depending on which metadata a page publishes. Checking that manually across crawlers, parsers, and social platforms is slow and inconsistent.',
+    goals: [
+      'Give users one clear view of a URL’s metadata and social-preview signals.',
+      'Turn inspection results into metadata code that can be used immediately.',
+      'Support bulk work without retaining user-submitted URLs or page content unnecessarily.',
+    ],
+    implementation: [
+      'Next.js App Router provides the application shell and server-side inspection workflow.',
+      'Cheerio parses fetched HTML, while Zod validates inspection data and generated output.',
+      'The tool supports single-link inspection, bulk checks, comparison, and JSON or CSV export.',
+      'SSRF protection and transient processing reduce the risk and retention cost of fetching arbitrary URLs.',
+    ],
+    results: [
+      'A public deployment is live at linkscope.faizyab.me.',
+      'The project source is publicly available on GitHub under the MIT licence.',
+    ],
+    published: true,
+  },
+  {
     name: 'ClinicFlow',
     slug: 'clinicflow',
     summary:
@@ -319,6 +486,7 @@ export const projects: Project[] = [
     ],
     liveUrl: 'https://clinic-flow-managemnet.vercel.app/',
     repoUrl: 'https://github.com/FaizyabHussain07/ClinicFlow',
+    relatedArticles: ['role-based-dashboards-security-rules'],
     role: 'Solo build',
     contribution:
       'I built the whole application: the data model, the Firebase security rules, the three role experiences, the prescription generator and the deployment.',
@@ -361,6 +529,7 @@ export const projects: Project[] = [
     started: undefined,
     updated: undefined,
     technologies: ['React', 'Node.js', 'AI APIs'],
+    logo: '/logos/prompraudit.ico',
     liveUrl: 'https://prompt-audit.lovable.app/',
     role: 'Solo build',
     statusNote:
@@ -391,7 +560,7 @@ export const projects: Project[] = [
       'The format of the output mattered more than the depth of the analysis. A finding that cannot be acted on is a finding that gets ignored.',
       'Treating AI-answer engines as a first-class target, alongside classic search, changed what the tool checks for.',
     ],
-    featured: true,
+    featured: false,
     published: true,
   },
   {
@@ -407,6 +576,7 @@ export const projects: Project[] = [
     updated: undefined,
     technologies: ['React', 'TypeScript'],
     liveUrl: 'https://buildplan-studio-web.lovable.app/',
+    relatedArticles: ['undo-history-editor-design'],
     role: 'Solo build',
     contribution:
       'I built the editor: the geometry engine, the snapping and selection model, the template library, the cost estimate and the export pipeline.',
@@ -472,53 +642,6 @@ export const projects: Project[] = [
     published: true,
   },
   {
-    name: 'ProdSpark',
-    slug: 'prodspark',
-    summary:
-      'A community directory for discovering and reviewing AI tools, products and side projects.',
-    description:
-      'ProdSpark is a place to list and find the tools and side projects people are shipping. Creators submit a product, and anyone can browse, filter and review what is there.',
-    category: 'web-app',
-    status: 'prototype',
-    started: '2026-02',
-    updated: '2026-02',
-    technologies: [
-      'React',
-      'TypeScript',
-      'Vite',
-      'Tailwind CSS',
-      'Supabase',
-      'Clerk',
-      'Cloudinary',
-    ],
-    liveUrl: 'https://prodspark.vercel.app/',
-    repoUrl: 'https://github.com/FaizyabHussain07/prodspark',
-    role: 'Solo build',
-    contribution:
-      'I built the directory: the listing and filtering interface, submissions, community reviews and the authentication flow.',
-    problem:
-      'Most of the interesting tools I come across are built by individuals, and they are scattered across launch platforms, newsletters and social posts. There is no calm place to find them.',
-    goals: [
-      'Make small products discoverable outside the launch-day cycle.',
-      'Let creators describe what they made and let people find it by what it does.',
-    ],
-    implementation: [
-      'Listings are filtered by category, and each one can be submitted by its creator.',
-      'Community reviews sit alongside the listings.',
-      'Clerk handles authentication and Supabase the data; Cloudinary stores uploaded media.',
-    ],
-    challenges: [
-      'A directory is only as good as the quality of what is in it, which is a moderation problem before it is a technical one.',
-    ],
-    results: [
-      'The application is publicly live, and the repository is public with an MIT licence stated in its README.',
-    ],
-    lessons: [
-      'Marketplaces spend most of their effort on supply, not demand. Getting people to submit was harder than building the listing pages.',
-    ],
-    published: true,
-  },
-  {
     name: 'MealMint',
     slug: 'mealmint',
     summary:
@@ -564,41 +687,6 @@ export const projects: Project[] = [
     lessons: [
       'Multi-role applications are where permission design gets tested. Single-role apps let you postpone the difficult part.',
       'Choosing a stack I already knew let me spend the time on the domain model instead of the tooling.',
-    ],
-    published: true,
-  },
-  {
-    name: 'OpenFormio',
-    slug: 'openformio',
-    summary:
-      'A proposed open-source, self-hosted version of the Formivo workflow.',
-    description:
-      'OpenFormio is a planned open-source version of the Formivo idea: a form endpoint you deploy yourself, with no built-in subscription flow, connecting to your own Supabase and Resend accounts and serving a fixed endpoint pattern that existing custom-coded forms can post to. It has been designed and scoped, but nothing has been built or published yet.',
-    category: 'open-source',
-    status: 'concept',
-    technologies: [],
-    role: 'Planned solo project',
-    statusNote:
-      'This is a design and scope only. There is no repository, no deployment and no working implementation yet.',
-    contribution:
-      'I scoped the product and wrote out the proposed implementation, including the endpoint pattern, the self-hosting model and the client-facing interface.',
-    problem:
-      'A hosted form service ties a developer to someone else\'s pricing, data handling and roadmap. The open question is how much of that value survives when the service is self-hosted.',
-    goals: [
-      'Let a developer deploy the whole thing themselves and own the data.',
-      'Keep the endpoint pattern fixed and predictable so existing forms can be pointed at it.',
-      'Leave the paid subscription layer out of the core.',
-    ],
-    implementation: [
-      'The proposed model is self-hosted deployment with the user supplying their own Supabase and Resend accounts.',
-      'Forms are identified by a stable identifier and a fixed endpoint pattern, so an existing form only needs its target URL changed.',
-      'Submissions are stored in the user\'s own database and viewed through a simple bundled interface.',
-    ],
-    challenges: [
-      'Making the self-hosted setup simple enough that the target user, a developer, is willing to do it.',
-    ],
-    lessons: [
-      'The hosted version is a reasonable way to find out whether anyone wants the product at all. The open-source version only makes sense once that is answered.',
     ],
     published: true,
   },
@@ -657,3 +745,46 @@ export function getRelatedProjects(project: Project, limit = 3): Project[] {
     })
     .slice(0, limit)
 }
+
+/**
+ * Curated order for the homepage product showcase.
+ *
+ * Select is intentionally absent: no project record, URL or description exists
+ * for it yet. Add it to `projects` and to this list once that is confirmed.
+ */
+export const homeProductSlugs = [
+  'formivo',
+  'devpass',
+  'paste-link-pro',
+  'slik',
+  'web-template-hub',
+  'telecloud',
+]
+
+/**
+ * Products pinned to the top of the archive, in this order. Everything else
+ * keeps the order it has in `projects`.
+ */
+export const priorityProductSlugs = [
+  'formivo',
+  'devpass',
+  'paste-link-pro',
+  'slik',
+  'web-template-hub',
+  'openyouclips',
+  'stackforge',
+  'linkscope',
+]
+
+export const orderedPublishedProjects: Project[] = [
+  ...priorityProductSlugs
+    .map((slug) => publishedProjects.find((project) => project.slug === slug))
+    .filter((project): project is Project => Boolean(project)),
+  ...publishedProjects.filter(
+    (project) => !priorityProductSlugs.includes(project.slug)
+  ),
+]
+
+export const homeProducts: Project[] = homeProductSlugs
+  .map((slug) => publishedProjects.find((project) => project.slug === slug))
+  .filter((project): project is Project => Boolean(project))

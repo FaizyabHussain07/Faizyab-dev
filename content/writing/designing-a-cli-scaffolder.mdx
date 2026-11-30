@@ -1,0 +1,82 @@
+---
+title: 'A scaffolder is a product: designing create-slik'
+description: 'The CLI decisions behind Slik: explicit prompts, safe partial failures, honest stack support, and why the install experience matters as much as the template.'
+date: '2026-10-29'
+category: 'Build logs'
+tags:
+  - 'cli'
+  - 'developer-tools'
+  - 'nodejs'
+  - 'product'
+published: true
+slug: 'designing-a-cli-scaffolder'
+---
+
+A scaffolder promises to remove the work that has nothing to do with your idea. For Slik, that means turning an empty directory into a running SaaS starter with authentication, a dashboard, an admin panel and a database schema.
+
+The generator is published to npm as `create-slik`. The public stack is React with Vite, with Bento and Frost themes; the Next.js and vanilla HTML combinations are still marked as planned. That honesty matters, because a CLI that pretends to support a stack it cannot install is worse than a smaller feature list.
+
+## Make the decisions explicit
+
+Slik asks for a project name, a stack and a design theme. Those are product decisions, not implementation details. The CLI should not silently choose them and leave the developer to discover the choice later in the generated code.
+
+The prompt is also documentation. A good question explains the available options without turning into an essay:
+
+```text
+Project name: my-saas
+Stack: React (Vite)
+Theme: Bento
+```
+
+Once the choices are known, the generator clones the matching template and installs dependencies. The output should tell the developer what happened and what to do next, including where to configure the environment.
+
+## A partial install is the real failure mode
+
+Network requests fail. A package manager exits halfway through. A directory already exists. A developer interrupts the command because they chose the wrong name.
+
+If the tool leaves a half-written project and calls it a success, the next run becomes a cleanup exercise. A scaffolder needs to define its failure behaviour before it needs more templates.
+
+The safe approach is to create the project in a temporary location, verify the generated files, and move the completed directory into place. If installation fails, the user should get a clear message and a project they can either retry or delete without guessing which files are safe to keep.
+
+## Progress should describe real work
+
+A spinner that says "Working..." for forty seconds is not progress. A developer needs to know whether the tool is cloning, installing, generating configuration or waiting on the network.
+
+Small, truthful messages are enough:
+
+```text
+Creating project directory...
+Copying React (Vite) template...
+Installing dependencies...
+Slik is ready. Run: cd my-saas
+```
+
+The last line matters as much as the first. The CLI is not finished when the files exist; it is finished when the developer knows how to start.
+
+## Keep non-interactive use possible
+
+CLIs are used by humans, but also by scripts, CI and documentation examples. A scaffolder that cannot run without prompts is difficult to automate.
+
+Flags for the project name, stack and theme make the command predictable:
+
+```bash
+npx create-slik my-saas --stack react-vite --theme bento --yes
+```
+
+The interactive flow can stay friendly. The non-interactive flow should be deterministic and should fail with a clear message when required information is missing.
+
+## The generated app owns the security model
+
+Slik's templates include Supabase authentication, role-based admin access and Postgres row level security. That is a promise about the output, not just a list of packages.
+
+A generated dashboard that hides a button but lets the database return every row is not a secure starter. The template has to put the permission model in the data layer, the same way a hand-built product should. Boilerplate is copied many times; a bad default spreads quickly.
+
+## Do not advertise the roadmap as a feature
+
+The fastest way to lose a developer's trust is to offer a stack in the prompt that produces a broken or incomplete project. Slik's published package ships the React/Vite path and marks the remaining combinations as planned.
+
+That constraint is useful. It keeps the generator focused, makes the documentation honest and gives each future template a clear definition of done.
+
+## The lesson
+
+A scaffolder is a product with users, not a shell script that happens to copy files. The install experience, the failure messages and the defaults are the product. Slik succeeds when the developer can move from an empty directory to a running, authenticated application without having to understand the generator itself.

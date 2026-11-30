@@ -75,23 +75,26 @@ const knownRoutes = new Set<string>([
   '/',
   '/about',
   '/work',
-  '/projects',
+  '/products',
   '/services',
-  '/writing',
+  '/blog',
   '/now',
   '/uses',
   '/contact',
   '/rss.xml',
   '/sitemap.xml',
   '/robots.txt',
+  '/llms.txt',
+  '/llms-full.txt',
+  '/manifest.webmanifest',
 ])
 for (const item of navigation) knownRoutes.add(item.href)
 for (const item of footerNav) knownRoutes.add(item.href)
 for (const project of projects) {
-  if (project.published) knownRoutes.add(`/projects/${project.slug}`)
+  if (project.published) knownRoutes.add(`/products/${project.slug}`)
 }
 for (const article of getAllArticles()) {
-  knownRoutes.add(`/writing/${article.slug}`)
+  knownRoutes.add(`/blog/${article.slug}`)
 }
 
 function collectSourceFiles(dir: string): string[] {
@@ -172,7 +175,14 @@ if (profile.photo) {
   }
 }
 
-for (const asset of ['/og-image.png', '/favicon.ico', '/icon-192.png', '/icon-512.png']) {
+for (const asset of [
+  '/og-image.png',
+  '/favicon.ico',
+  '/icon-32.png',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/apple-touch-icon.png',
+]) {
   if (!fs.existsSync(path.join(root, 'public', asset.replace(/^\//, '')))) {
     errors.push(`Missing public asset ${asset}`)
   }

@@ -1,0 +1,86 @@
+---
+title: 'Client portals without data leaks: row level security in Postgres'
+description: 'How Formivo keeps one client inside their own leads using Postgres row level security, explicit grants, and policies that work even when a new query path is added.'
+date: '2026-11-25'
+category: 'Guides'
+tags:
+  - 'postgresql'
+  - 'supabase'
+  - 'security'
+  - 'multi-tenancy'
+published: true
+slug: 'formivo-row-level-security'
+---
+
+A client dashboard has a simple promise: you can see your leads, and nobody else's. That promise is easy to state and surprisingly easy to break. One missing filter in a new query, one admin component reused in the wrong place, and a read-only portal becomes a data leak.
+
+While building [Formivo](/products/formivo), I chose to enforce the boundary in Postgres rather than trust every interface to remember it.
+
+## UI checks are not authorization
+
+A dashboard can hide a row, disable a button and filter a list. None of those decisions protects the database. They protect the pixels on one screen.
+
+Authorization has to answer a different question: is this authenticated principal allowed to read or write this row? If the answer lives in the database, the rule survives refactors, new endpoints and accidental reuse.
+
+## Model the grant explicitly
+
+For Formivo, a client is invited to a form. A form has many leads. The grant is the relationship between the two:
+
+```sql
+create table client_grants (
+  client_id uuid not null references auth.users(id),
+  form_id uuid not null references forms(id),
+  primary key (client_id, form_id)
+);
+```
+
+The primary key matters. It makes the same invitation idempotent and prevents duplicate grants from accumulating.
+
+## Put the scope in the policy
+
+With Supabase, the client session carries an authenticated user ID. A policy can check that ID against the grant table:
+
+```sql
+alter table leads enable row level security;
+
+create policy "clients read own leads"
+  on leads for select
+  using (
+    exists (
+      select 1
+      from client_grants
+      where client_grants.client_id = auth.uid()
+        and client_grants.form_id = leads.form_id
+    )
+  );
+```
+
+The client role should not receive broad insert, update or delete privileges on the leads table. The developer-side ingestion path runs with separate credentials and a separate policy. Mixing those two trust levels into one table policy is how a read-only portal accidentally becomes a write API.
+
+## Service roles need their own lane
+
+A service key can bypass row level security. That is useful for ingestion and background jobs, and dangerous everywhere else. The rule I follow is simple: server-only credentials stay on the server, and client code uses the authenticated role whose policies are the security boundary.
+
+A policy is only as good as the role that reaches it. If the browser is holding a service key, the policy is decoration.
+
+## Test the negative case
+
+A portal test that proves a client can see their own leads is only half the test. The more important test is the one that fails closed:
+
+1. Create client A and client B.
+2. Grant A to form one and B to form two.
+3. Sign in as A and query form two's leads.
+4. Expect zero rows, not a friendly error and not a filtered response from the application.
+5. Revoke A's grant and verify the next query returns nothing.
+
+The same test belongs in CI if the schema is part of the product, because permission bugs are usually introduced by good intentions: a convenience endpoint, a faster join, a reusable admin panel.
+
+## Keep the portal read-only on purpose
+
+The client-facing product is a view of submissions, not a second developer console. Formivo's client invitation is scoped to a form, and the dashboard exposes only what that client needs. API configuration, secrets and cross-form controls stay on the developer side.
+
+That separation is a product decision as much as a security decision. A smaller interface is easier to explain, easier to audit and harder to accidentally over-share.
+
+## The lesson
+
+Multi-tenant access control is a database problem before it is a UI problem. Put the scope where the data lives, keep service credentials in a separate lane, and write the test that tries to cross the boundary. The goal is not a policy that looks clever in a pull request; it is a query that cannot return another client's rows even when a future developer forgets to add a filter.

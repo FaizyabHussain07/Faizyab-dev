@@ -2,6 +2,13 @@ import Link from 'next/link'
 
 import { navigation } from '@/data/navigation'
 
+export const metadata = {
+  title: 'Page not found',
+  description: 'The requested page does not exist on this website.',
+  robots: { index: false, follow: false },
+  alternates: { canonical: null },
+}
+
 export default function NotFound() {
   return (
     <div className="measure container-safe">

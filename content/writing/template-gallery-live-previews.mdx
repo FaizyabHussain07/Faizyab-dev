@@ -1,0 +1,75 @@
+---
+title: 'Previews before pickup: building a template gallery that shows the real thing'
+description: 'How Web Template Hub uses structured metadata and real viewport previews so developers can judge an HTML template before copying it into a project.'
+date: '2026-10-26'
+category: 'Engineering notes'
+tags:
+  - 'frontend'
+  - 'templates'
+  - 'ux'
+  - 'open-source'
+published: true
+slug: 'template-gallery-live-previews'
+---
+
+A template gallery has one job: help someone decide whether a starting point fits their project. A screenshot is not enough. Screenshots hide responsive behaviour, animation, focus states and the way a layout fails on a narrow screen.
+
+Web Template Hub solves that by rendering the actual HTML templates in a preview engine and switching between mobile, tablet and desktop viewports. The library is plain HTML, Tailwind CSS and vanilla JavaScript, with metadata that drives browsing and filtering.
+
+## Keep the source ordinary
+
+The output is deliberately boring: HTML files with Tailwind classes and small scripts where needed. No framework to adopt, no package to install before you can use a section.
+
+That choice keeps the preview honest. The gallery is not rendering a React approximation of the template. It is showing the same artefact the developer will download.
+
+## Metadata should describe the template, not imitate it
+
+The library stores templates and components as structured JSON. Each record describes the category, industry, component type and the file that should be previewed.
+
+A simplified record looks like this:
+
+```json
+{
+  "slug": "saas-hero-teal",
+  "title": "SaaS hero with a product preview",
+  "type": "hero",
+  "industry": "saas",
+  "file": "/templates/saas-hero-teal.html"
+}
+```
+
+The metadata powers filters, cards and preview selection. Keeping it separate from the template means a copy change does not require editing the preview engine, and a new filter does not require rewriting every HTML file.
+
+## Use a real viewport, not a CSS trick
+
+A responsive preview needs a real layout width. Scaling a desktop screenshot down to phone width does not reproduce media queries, wrapping or touch layout.
+
+The preview engine switches the iframe or preview surface between fixed viewport widths. The surrounding gallery stays stable while the template inside reflows. That is why mobile, tablet and desktop are useful controls rather than decorative icons.
+
+## Isolation is part of the preview
+
+Third-party templates can contain scripts, styles and global resets. A preview should not be able to break the gallery itself. An isolated iframe gives each template its own document and a clear boundary.
+
+The trade-off is complexity: communication with the preview, resizing, loading states and cross-origin restrictions all need to be handled deliberately. The goal is to make the isolation invisible to the person browsing.
+
+## Loading performance changes perceived quality
+
+A gallery that feels slow discourages exploration. The first wins are usually structural:
+
+- lazy-load previews that are not visible;
+- avoid rendering every full-page template at once;
+- keep card thumbnails small;
+- show a skeleton while the real preview loads;
+- preserve the selected viewport when moving between templates.
+
+The preview should feel immediate because the decision it supports is quick. Nobody wants to wait three seconds to learn that a hero section is not their style.
+
+## Licensing belongs in the product
+
+Web Template Hub is MIT licensed, and that is a feature. A developer can use a template in client work without a licensing conversation.
+
+The licence should be visible where the decision is made, not buried in a repository nobody opens. Clear licensing is part of the same trust problem as an accurate preview: the user needs to know what they are getting before they commit.
+
+## The lesson
+
+A template gallery is a decision tool. Structured metadata makes the library browsable, real viewport previews make it inspectable, isolation keeps it safe, and a clear licence makes it usable. The number of templates matters far less than whether a developer can tell what one will look like in their own project.

@@ -17,8 +17,11 @@ export const profile = {
   firstName: 'Faizyab',
   /** Short professional description shown under the name. */
   role: 'AI-Focused Full-Stack Developer',
+  /** Supporting identity line used on the homepage. */
+  supportingRole: 'Independent Product Builder & Aspiring Solo SaaS Founder',
   /** Longer positioning statement used on the homepage and in structured data. */
-  tagline: 'AI-Focused Full-Stack Developer, AI Product Builder, Independent Builder',
+  tagline:
+    'AI-Focused Full-Stack Developer, Independent Product Builder, Solo SaaS Founder in the Making',
   location: {
     city: 'Karachi',
     region: 'Sindh',
@@ -53,11 +56,11 @@ export const profile = {
    * Drop `public/images/profile.jpg` (or `.png` / `.webp`) in place and set
    * this to that path to publish the real photograph.
    */
-  photo: null as string | null,
+  photo: '/images/faizyab-image.jpg' as string | null,
   /** Resume / CV, served from `public/`. */
   resume: '/Resume_Faizyab_Hussain.pdf' as string | null,
   photoAlt:
-    'Portrait photograph of Faizyab Hussain, AI-focused full-stack developer based in Karachi, Pakistan.',
+    'Portrait photograph of Faizyab Hussain, an AI-focused full-stack developer from Karachi, Pakistan.',
 } as const
 
 export const primaryLinks: ProfileLink[] = [

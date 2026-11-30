@@ -1,18 +1,18 @@
+import type { ReactNode } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 
-import { ExternalLink } from '@/components/content/external-link'
 import { JsonLd } from '@/components/content/json-ld'
-import { PageHeading } from '@/components/content/page-heading'
-import { Section } from '@/components/content/section'
-import { education } from '@/data/education'
+import { ArrowRightIcon, MapPinIcon } from '@/components/ui/icons'
+import { now } from '@/data/now'
 import { profile } from '@/data/profile'
 import { buildMetadata } from '@/lib/metadata'
 import { breadcrumbSchema, webPageSchema } from '@/lib/structured-data'
 
 export const metadata = buildMetadata({
-  title: 'About Faizyab Hussain · Background, Journey & Interests',
+  title: 'About · The story so far',
   description:
-    'The background, learning journey and current direction of Faizyab Hussain, an AI-focused full-stack developer and independent product builder from Karachi, Pakistan.',
+    'How Faizyab Hussain, an AI-focused full-stack developer and independent product builder from Karachi, went from learning HTML to shipping products of his own.',
   path: '/about',
 })
 
@@ -24,7 +24,8 @@ export default function AboutPage() {
           path: '/about',
           name: 'About Faizyab Hussain',
           description:
-            'The background, learning journey and current direction of Faizyab Hussain.',
+            'The story behind Faizyab Hussain: how a self-taught start, a training programme and a series of products turned into a career in AI and full-stack development.',
+          type: 'ProfilePage',
         })}
       />
       <JsonLd
@@ -34,216 +35,340 @@ export default function AboutPage() {
         ])}
       />
 
-      <div className="measure container-safe">
-        <div className="pt-12 sm:pt-16">
-          <PageHeading
-            eyebrow="About"
-            title="How I got here, and where I am now"
-            description={profile.aboutIntro}
-          />
-        </div>
+      <div className="shell px-5 py-12 sm:px-8 sm:py-16">
+        {/* Opening */}
+        <section className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <div>
+            <p className="eyebrow">About · Karachi, Pakistan</p>
+            <h1 className="mt-3 max-w-2xl font-serif text-[2.25rem] leading-[1.06] tracking-[-0.015em] text-ink sm:text-[3rem]">
+              The story so far.
+            </h1>
+            <div className="mt-6 max-w-2xl space-y-4 text-[1.0625rem] leading-relaxed text-ink-secondary">
+              <p className="first-letter:float-left first-letter:mr-2 first-letter:mt-1 first-letter:font-serif first-letter:text-[3.25rem] first-letter:leading-[0.85] first-letter:text-ink">
+                I&apos;m Faizyab, a developer and independent builder from
+                Karachi. I work across full-stack development and AI-powered
+                applications, and I&apos;m studying Artificial Intelligence.
+              </p>
+              <p>
+                This page is the long version of that sentence. The short
+                version is simple: everything I know about software, I learned
+                by building it, breaking it, and writing down what happened
+                next. No one handed me a plan. I started with a browser in
+                2024, and I have been shipping ever since.
+              </p>
+            </div>
 
-        <div className="prose mt-10 max-w-2xl">
-          <h2>Background</h2>
-          <p>
-            I am based in Karachi, Pakistan, and I build software for a living.
-            My work sits between full-stack development and AI-powered
-            applications: web products, developer tools, and the occasional
-            experiment that exists mostly to find out whether an idea is worth
-            pursuing.
-          </p>
-          <p>
-            I did not come to this through a computer science degree. I came to
-            it through a training programme, a lot of small projects, and a
-            habit of writing things down. What started as wanting to build
-            websites            has turned into wanting to understand how products are
-            built properly, not just how to make them work.
+            <p className="mt-7 font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-ink-muted">
+              Build. Ship. Learn. Repeat.
+            </p>
+          </div>
 
-            That is what the rest of this page is for.
-          </p>
+          <aside className="card overflow-hidden">
+            {profile.photo ? (
+              <div className="relative aspect-[4/5] w-full bg-surface">
+                <Image
+                  src={profile.photo}
+                  alt={profile.photoAlt}
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 352px, 100vw"
+                  className="object-cover"
+                />
+              </div>
+            ) : null}
+            <div className="flex items-center justify-between gap-3 px-5 py-3.5">
+              <span className="inline-flex items-center gap-1.5 text-[0.8125rem] text-ink-secondary">
+                <MapPinIcon className="h-3.5 w-3.5 text-ink-muted" />
+                {profile.location.city}, {profile.location.country}
+              </span>
+              <span className="font-mono text-[0.6875rem] uppercase tracking-[0.14em] text-ink-muted">
+                Since 2024
+              </span>
+            </div>
+          </aside>
+        </section>
 
-          <h2>My path into web development</h2>
-          <p>
-            I spent September 2024 through January 2026 training in Web &amp; App
-            Development at SMIT. That covered the interface, the server, the
-            database, and the parts of the job that tutorials usually skip:
-            deployment, debugging, and the discipline of finishing something.
-          </p>
-          <p>
-            The training gave me the vocabulary. The projects gave me the
-            practice. Most of what I know now, I know because I built
-            something that did not work, found out why, and fixed it.
-          </p>
+        {/* Narrative */}
+        <article className="mt-16 max-w-3xl border-t border-rule pt-12">
+          <Chapter kicker="Chapter one · 2022–2024" title="A browser and no plan">
+            <p>
+              I finished secondary school in Karachi in 2024, at Happy Palace
+              Group of Schools. There was no computer science degree behind
+              that gate and no plan for one. What I had was a question — how
+              does a website actually work? — and an internet connection.
+            </p>
+            <p>
+              So in 2024 I started with HTML, CSS and JavaScript and built
+              small sites with them. Not tutorials collected into folders, but
+              pages that had to load, break, and be fixed. That habit, of
+              learning something only far enough to use it, is still how I
+              work.
+            </p>
+          </Chapter>
 
-          <h2>Learning and technical development</h2>
-          <p>
-            I learned to work in plain HTML, CSS and JavaScript first, without a
-            framework, and I think that was the right order. It meant the
-            framework was a choice rather than a default. Since then I have
-            moved through React, Next.js and Tailwind CSS, Node.js and
-            Express, and a range of databases: mostly Supabase and PostgreSQL,
-            and Firebase when the data model is small and the rules are simple.
-          </p>
-          <p>
-            I am more interested in the parts of software that stay hard:
-            authentication, data modelling, permissions, and the unglamorous
-            work of making a product usable rather than merely functional.
-          </p>
+          <Chapter kicker="Chapter two · 2024" title="Learning by shipping">
+            <p>
+              The first real thing I built was Faizyab Al-Quran, an online
+              learning platform for Quranic and academic education. It took
+              more than a year, from July 2024 into October 2025, and it taught
+              me what a tutorial never could: how content is organised, how a
+              student moves through a product, and how much work sits behind a
+              simple interface.
+            </p>
+            <p>
+              In September 2024 I joined the Web &amp; App Development
+              programme at Saylani Mass IT Training. Over the next year and a
+              half it gave structure to what I was already doing on my own —
+              the interface, the server, the database, and the full path from
+              idea to deployment. I finished it in January 2026.
+            </p>
+            <p>
+              Around the same time I began taking on client work, from
+              September 2024 through July 2025. Responsive websites, dashboards,
+              full-stack applications. I owned each one from the first
+              requirements conversation to the deployed, indexed, reasonably
+              fast result. Being responsible for the last mile is a different
+              education than building a demo.
+            </p>
+          </Chapter>
 
-          <h2>Moving into AI and product development</h2>
-          <p>
-            In 2026 I started a BS in Artificial Intelligence at Dawood
-            University of Engineering &amp; Technology. The degree is in progress;
-            I am studying it alongside the work, not instead of it.
-          </p>
-          <p>
-            What I am drawn to in AI is application work: integrating existing
-            models into products and workflows that are genuinely useful, rather
-            than training models from scratch. I am interested in how
-            model-backed features should be designed, how they fail, and how to
-            evaluate them. PromptAudit is my attempt to work on
-            that in practice.
-          </p>
+          <Chapter kicker="Chapter three · 2025" title="The first team">
+            <p>
+              In August 2025 I joined Kohaq for a three-month remote internship
+              as a web developer. It was the first time the codebase was not
+              mine. I implemented features, fixed other people&apos;s bugs, and
+              learned how work moves through a team — reviews, git history,
+              deadlines that do not wait for a clean refactor.
+            </p>
+            <p>
+              In December 2025 I moved into a broader role: full-stack developer
+              and AI product builder at DevWeaveX, where I still am. I build
+              and ship AI-powered SaaS products, developer tools and full-stack
+              applications end to end: frontend, backend, database,
+              authentication, deployment and the iteration that comes after
+              real users arrive.
+            </p>
+          </Chapter>
 
-          <h2>Independent building</h2>
-          <p>
-            Most of what is in the{' '}
-            <Link href="/projects" className="link">
-              project archive
-            </Link>{' '}
-            I built on my own. I started with independent full-stack work in
-            September 2024 and it has continued since: web applications,
-            developer tools, and product ideas across form handling, secure text
-            sharing, file storage, developer tooling, and AI-assisted workflows.
-          </p>
-          <p>
-            Building alone teaches you the parts of the job that a tutorial
-            never mentions: what a user actually does with a form, what breaks
-            when an API is slow, why a settings screen needs to exist, and how
-            much of a plan survives contact with a real deployment.
-          </p>
+          <Chapter kicker="Chapter four · 2026" title="Products of my own">
+            <p>
+              Somewhere in all of that, the client work and the day job stopped
+              being the whole story. I started building things nobody asked me
+              to build, because I wanted them to exist.{' '}
+              <Link href="/products/formivo" className="link">
+                Formivo
+              </Link>{' '}
+              turns an ordinary form into a lead dashboard.{' '}
+              <Link href="/products/devpass" className="link">
+                DevPass
+              </Link>{' '}
+              is an attempt at a verified developer passport.{' '}
+              <Link href="/products/paste-link-pro" className="link">
+                PasteLink Pro
+              </Link>{' '}
+              shares text without an account, with expiry and burn-after-read.{' '}
+              <Link href="/products/slik" className="link">
+                Slik
+              </Link>{' '}
+              scaffolds a full-stack SaaS starter from the command line, and{' '}
+              <Link href="/products/prompraudit" className="link">
+                PromptAudit
+              </Link>{' '}
+              audits websites for search visibility and writes the fixes.
+            </p>
+            <p>
+              They are at different stages — live, in development, prototype —
+              and I say so wherever they are listed. Building my own products
+              changed how I understand software. A client tells you what they
+              want; your own product only tells you whether it is working.
+            </p>
+          </Chapter>
 
-          <h2>What I am currently learning</h2>
-          <p>
-            AI engineering and agentic patterns. LLM application development,
-            and how to evaluate a model-backed feature rather than guessing
-            whether it is good. Backend and SaaS architecture, especially the
-            parts that only appear once other people are using the thing. And
-            product engineering: the craft of making software that people can
-            actually use.
-          </p>
-          <p>
-            The{' '}
+          <blockquote className="my-12 border-y border-rule py-10 text-center">
+            <p className="font-serif text-[1.75rem] leading-tight text-ink sm:text-[2.25rem]">
+              &ldquo;Build. Ship. Learn. Repeat.&rdquo;
+            </p>
+          </blockquote>
+
+          <Chapter kicker="Chapter five · 2026 –" title="Studying intelligence">
+            <p>
+              On 1 September 2026 I started a BS in Artificial Intelligence at
+              Dawood University of Engineering &amp; Technology. It is early — I
+              am in Section A, and no completion date exists yet — but it is
+              the academic version of a direction the products were already
+              pulling me toward.
+            </p>
+            <p>
+              What I want from AI is not a feature bolted onto the side of a
+              product. I want the model to be part of how the product works:
+              generation, extraction, classification, workflows that fail
+              gracefully instead of pretending. That is what I am learning to
+              build, and what most of my time goes into now.
+            </p>
+          </Chapter>
+
+          <Chapter kicker="Chapter six · Next" title="Where this is going">
+            <p>
+              The near goal is unglamorous: keep shipping software people can
+              use, and get better at the parts that never make it into a
+              tutorial — reliability, permissions, support, the second version.
+            </p>
+            <p>
+              The longer goal is to become an independent SaaS founder. Software
+              that earns its place because it is useful, not because it was
+              announced loudly. Builders like Marc Lou and the wider
+              build-in-public community are the closest reference I have for
+              what that path looks like, and this website is my version of it:
+              a record, kept in public, of what I build and what I learn.
+            </p>
+          </Chapter>
+        </article>
+
+        {/* Right now */}
+        <section className="mt-16 border-t border-rule pt-12">
+          <div className="max-w-2xl">
+            <p className="eyebrow">Today</p>
+            <h2 className="mt-2 font-serif text-[1.75rem] leading-tight text-ink">
+              Where the story is now
+            </h2>
+            <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink-secondary">
+              A quick, honest snapshot, because the paragraphs above will age
+              faster than the page does.
+            </p>
+          </div>
+
+          <div className="mt-7 grid gap-4 md:grid-cols-3">
+            <FocusCard
+              label="Building"
+              items={now.workingOn.slice(0, 3).map((item) => item.title)}
+            >
+              Products I am actively developing, from a form backend to a
+              developer passport.
+            </FocusCard>
+            <FocusCard label="Learning" items={now.learning.slice(0, 3)}>
+              A degree in Artificial Intelligence, alongside the practical side
+              of shipping model-backed features.
+            </FocusCard>
+            <FocusCard label="Looking for" items={now.lookingFor.slice(0, 3)}>
+              Remote opportunities, internships and collaborative product work.
+            </FocusCard>
+          </div>
+          <p className="mt-5 text-[0.8125rem] text-ink-muted">
+            A more current snapshot lives on the{' '}
             <Link href="/now" className="link">
               now page
-            </Link>{' '}
-            has a more current version of this list.
-          </p>
-
-          <h2>Interests</h2>
-          <p>
-            Software engineering and artificial intelligence, obviously.
-            Beyond that: full-stack web development, developer tools, SaaS
-            products, indie building, product design and usability, open-source
-            software, and entrepreneurship. I care about build-in-public
-            practices and about technical writing as a way to actually learn
-            something rather than skim it.
-          </p>
-          <p>
-            I am also interested in the relationship between technology and
-            opportunity: education, access, and the idea that building
-            something useful is a reasonable way to contribute. I describe that
-            interest as social entrepreneurship, though I am careful about the
-            word: I do not run a registered social enterprise and I would rather
-            not imply impact I have not measured.
-          </p>
-
-          <h2>Where to go next</h2>
-          <p>
-            The{' '}
-            <Link href="/work" className="link">
-              work page
-            </Link>{' '}
-            has the full professional history, including the parts that are
-            still in progress. The{' '}
-            <Link href="/projects" className="link">
-              project archive
-            </Link>{' '}
-            is the most complete picture of what I have built. And{' '}
-            <Link href="/writing" className="link">
-              writing
-            </Link>{' '}              is where I write down the things I learn along the way.
-          </p>
-          <p>
-            If any of that is interesting, or if you are working on something
-            in a similar direction,{' '}
-            <Link href="/contact" className="link">
-              get in touch
             </Link>
-            and we can talk.
+            .
           </p>
-        </div>
+        </section>
 
-        {profile.resume ? (
-          <Section title="Resume" action={{ label: "Download resume (PDF)", href: profile.resume }}>
+        {/* The formal record */}
+        <section className="mt-16 grid gap-8 border-t border-rule pt-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-14">
+          <div>
+            <p className="eyebrow">The receipt</p>
+            <h2 className="mt-2 font-serif text-[1.75rem] leading-tight text-ink">
+              For the formal version
+            </h2>
+          </div>
+
+          <div>
             <p className="max-w-2xl text-[1.0625rem] leading-relaxed text-ink-secondary">
-              A short resume in PDF form, covering the software I have built,
-              the work I have done, and the tools I use. It is a snapshot
-              rather than the full story. The site has that.
+              Dates and titles belong on a CV, not in a story. If you want them
+              anyway: the training programme, the roles at Kohaq and DevWeaveX,
+              the SMIT Web &amp; App Development certificate, the MERN Stack
+              certificate, the hackathon participation record and the
+              internship certificate all exist and are listed where they should
+              be — on the experience page and in the resume.
             </p>
-          </Section>
-        ) : null}
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link href="/work" className="btn btn-secondary">
+                Full experience
+              </Link>
+              <Link href="/products" className="btn btn-secondary">
+                See the products
+              </Link>
+              {profile.resume ? (
+                <a href={profile.resume} download className="btn btn-secondary">
+                  Download resume
+                </a>
+              ) : null}
+            </div>
+          </div>
+        </section>
 
-        <Section id="education" title="Education and training">
-          <ul className="border-t border-rule">
-            {education.map((entry) => (
-              <li key={entry.id} className="border-b border-rule py-5">
-                <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-                  <h3 className="font-sans text-[1.0625rem] font-semibold leading-snug tracking-[-0.005em] text-ink">
-                    {entry.program}
-                  </h3>
-                  <p className="shrink-0 text-[0.8125rem] text-ink-muted">
-                    {entry.period}
-                  </p>
-                </div>
-                <p className="mt-1.5 text-[0.9375rem] text-ink-secondary">
-                  {entry.institution}
-                </p>
-                {entry.detail ? (
-                  <p className="mt-2 max-w-2xl text-[0.9375rem] leading-relaxed text-ink-secondary">
-                    {entry.detail}
-                  </p>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        </Section>
-
-        <Section title="Elsewhere">
-          <ul className="space-y-2 text-[0.9375rem]">
-            <li>
-              <ExternalLink href={profile.links.github}>
-                GitHub · {profile.links.github.replace('https://github.com/', '')}
-              </ExternalLink>
-            </li>
-            <li>
-              <ExternalLink href={profile.links.linkedin}>
-                LinkedIn · {profile.links.linkedin.replace('https://www.linkedin.com/in/', '')}
-              </ExternalLink>
-            </li>
-            <li>
-              <ExternalLink href={profile.links.x}>
-                X · {profile.links.x.replace('https://x.com/', '')}
-              </ExternalLink>
-            </li>
-            <li>
-              <a href={profile.links.email} className="link">
-                {profile.email}
-              </a>
-            </li>
-          </ul>
-        </Section>
+        {/* CTA */}
+        <section className="mt-16 flex flex-col items-start justify-between gap-6 rounded-2xl border border-rule bg-card p-6 sm:flex-row sm:items-center sm:p-8">
+          <div>
+            <h2 className="font-serif text-[1.5rem] leading-tight text-ink">
+              Working on something interesting?
+            </h2>
+            <p className="mt-1.5 text-[0.9375rem] text-ink-secondary">
+              I am open to remote work, internships and collaborative projects.
+            </p>
+          </div>
+          <Link href="/contact" className="btn btn-primary">
+            Get in touch
+            <ArrowRightIcon className="h-4 w-4" />
+          </Link>
+        </section>
       </div>
     </>
+  )
+}
+
+function Chapter({
+  kicker,
+  title,
+  children,
+}: {
+  kicker: string
+  title: string
+  children: ReactNode
+}) {
+  return (
+    <section className="mt-12 first:mt-0">
+      <p className="font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-ink-muted">
+        {kicker}
+      </p>
+      <h2 className="mt-2 font-serif text-[1.75rem] leading-tight text-ink sm:text-[2rem]">
+        {title}
+      </h2>
+      <div className="mt-4 space-y-4 text-[1.0625rem] leading-[1.75] text-ink-secondary">
+        {children}
+      </div>
+    </section>
+  )
+}
+
+function FocusCard({
+  label,
+  items,
+  children,
+}: {
+  label: string
+  items: readonly string[]
+  children: ReactNode
+}) {
+  return (
+    <div className="card p-5">
+      <p className="eyebrow">{label}</p>
+      <ul className="mt-3 space-y-2">
+        {items.map((item) => (
+          <li
+            key={item}
+            className="flex gap-2.5 text-[0.875rem] leading-snug text-ink"
+          >
+            <span
+              aria-hidden="true"
+              className="mt-[0.55em] h-1 w-1 shrink-0 rounded-full bg-gold"
+            />
+            {item}
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 border-t border-rule pt-3 text-[0.8125rem] leading-relaxed text-ink-muted">
+        {children}
+      </p>
+    </div>
   )
 }

@@ -1,0 +1,100 @@
+---
+title: 'Modelling a folder tree in Postgres when the files live elsewhere'
+description: 'A practical pattern for parent-child folders, breadcrumbs, safe moves and cycle prevention, using TeleCloud as the example.'
+date: '2026-11-08'
+category: 'Guides'
+tags:
+  - 'postgresql'
+  - 'databases'
+  - 'architecture'
+  - 'storage'
+published: true
+slug: 'folder-trees-in-postgres'
+---
+
+A cloud drive looks simple because the interface is familiar: folders on the left, files on the right. The data model is less forgiving. Folders form a tree, users move subtrees, and a single bad parent reference can turn a folder into an unreachable island.
+
+TeleCloud stores file bytes in a private Telegram channel and the folder structure in PostgreSQL. The tree is metadata, so it is a good place to keep the model boring and explicit.
+
+## Start with a parent reference
+
+Each folder has at most one parent. The root has none:
+
+```sql
+create table folders (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null,
+  parent_id uuid references folders(id),
+  name text not null,
+  created_at timestamptz not null default now()
+);
+
+create index folders_owner_parent_idx
+  on folders (owner_id, parent_id);
+```
+
+The index supports the most common query: list the children of a folder for the current owner. The foreign key keeps the parent reference valid, but it does not prevent cycles or cross-owner parents. Those are application and policy concerns.
+
+## Breadcrumbs are a recursive query
+
+A folder path is a chain of ancestors. A recursive CTE walks it without loading the entire tree:
+
+```sql
+with recursive ancestors as (
+  select id, parent_id, name, 0 as depth
+  from folders
+  where id = $1
+
+  union all
+
+  select f.id, f.parent_id, f.name, a.depth + 1
+  from folders f
+  join ancestors a on f.id = a.parent_id
+)
+select id, name, depth
+from ancestors
+order by depth desc;
+```
+
+The result is ordered from root to current folder, which is exactly what a breadcrumb needs. The owner check should happen before the recursive query, not after it.
+
+## Files do not need to live in the folder table
+
+A file record can point at a folder without inheriting the folder's tree semantics. In TeleCloud, the file row contains the metadata and the Telegram identifiers; the folder row contains structure. Separating them keeps queries small and makes moves cheap.
+
+```sql
+alter table files
+  add constraint files_folder_fk
+  foreign key (folder_id) references folders(id);
+```
+
+Moving a file is one update. Moving a folder can affect many descendants, which is a different problem.
+
+## Moving a subtree is where models get tested
+
+When a folder moves, its children keep their parent references. The folder's own `parent_id` changes, and every breadcrumb below it changes implicitly because the recursive query walks upward.
+
+That is the advantage of the adjacency-list model: a move is one row update. The disadvantage is that reads need recursion and every query must protect against cycles.
+
+## Prevent cycles before they become invisible folders
+
+A folder cannot be moved inside itself or one of its descendants. Before updating `parent_id`, walk upward from the proposed parent and make sure the current folder is not in that chain.
+
+The check and the update should be transactional. Two concurrent moves can otherwise create a structure that neither request intended. A database constraint alone cannot express arbitrary tree acyclicity, so the application has to enforce the invariant at the write boundary.
+
+## Delete semantics are a product decision
+
+Deleting a folder can mean:
+
+- move its children to the parent;
+- move them to a trash folder;
+- delete the whole subtree;
+- refuse the operation until the folder is empty.
+
+There is no universal answer. The important part is that the behaviour is explicit and that file deletion is coordinated with the storage backend. A database cascade that removes metadata without deleting the bytes creates an orphan; deleting bytes first creates dangling rows.
+
+## Keep the tree boring
+
+TeleCloud does not need a graph database or a clever path column to feel fast. A parent reference, an index, a recursive query and a transactional move check are enough for a personal drive.
+
+The lesson is not that adjacency lists are perfect. It is that the simplest model becomes powerful when the invariants are enforced deliberately: one parent, one owner, no cycles, and a defined meaning for every destructive action.

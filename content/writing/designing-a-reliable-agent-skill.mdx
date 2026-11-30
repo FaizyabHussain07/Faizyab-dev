@@ -1,0 +1,108 @@
+---
+title: 'Designing a reliable Agent Skill that refuses to guess'
+description: 'Lessons from the Formivo Agent Skill: inspect-first workflows, explicit stop conditions, preserved UI behaviour, and instructions that encode a real contract instead of plausible defaults.'
+date: '2026-11-28'
+category: 'Engineering notes'
+tags:
+  - 'ai'
+  - 'agents'
+  - 'architecture'
+  - 'developer-experience'
+published: true
+slug: 'designing-a-reliable-agent-skill'
+---
+
+The most dangerous agent instruction is the one that sounds helpful but is incomplete. "Connect this form to the backend" leaves the agent to invent the endpoint, authentication model, payload, redirects, and success criteria.
+
+A reliable Agent Skill replaces those gaps with a verified workflow. The [Formivo Agent Skill](https://github.com/FormivoDev/skills) is a useful case study because its rules are shaped by the ways an integration can fail.
+
+## Inspect before editing
+
+The first non-negotiable rule is to inspect the project. The agent should read the manifest, framework configuration, route files, form components, validation utilities, and existing submission behaviour.
+
+That prevents a common failure: replacing a working form with a generic example because the agent did not understand what was already there.
+
+Inspection should answer:
+
+- Which framework and router are in use?
+- Which forms need a backend?
+- What fields and validation already exist?
+- Is submission currently handled by a custom API or another service?
+- What accessibility and feedback patterns are already present?
+
+A screenshot is not enough. The code is the source of truth.
+
+## Preserve the product, change the transport
+
+Most form integrations do not need a redesign. They need the submit button connected to a different destination.
+
+The skill therefore treats markup, labels, field names, styling, client-side validation, and business logic as invariants. The allowed change is the submission transport plus the minimum state required for loading, success, and failure.
+
+That boundary makes the integration easier to review. A pull request that changes twenty files to connect one form is probably doing too much.
+
+## Require real identifiers
+
+The Form ID is public, but it is not interchangeable. A plausible UUID is still wrong if it belongs to another form.
+
+The skill requires the agent to obtain the real Form ID or full endpoint from the developer or dashboard. If it is missing, the agent must ask. It must not generate a placeholder or commit `YOUR_FORM_ID`.
+
+This is a general principle for Agent Skills: configuration that selects a real resource should be confirmed, not inferred.
+
+## Encode the contract, not a guess
+
+A skill should contain the facts that are easy to get wrong:
+
+```http
+POST https://formivo.faizyab.me/api/f/{formId}
+Content-Type: application/json
+Idempotency-Key: optional-stable-key
+```
+
+It should also encode the response behaviour, limits, error codes, retry rules, and redirect semantics. That gives the agent a contract to implement instead of a memory of how APIs usually work.
+
+For Formivo, the distinctions matter. JSON submissions return structured responses. Native HTML submissions can return a thank-you page or a `303`. `_redirect` is HTML-only. A `402` quota error is not retryable in the same way as a `429`.
+
+## State what the product does not do
+
+A reliable skill is honest about missing features. Formivo currently has no public read API, file storage, submission emails, webhooks, form builder, CRM, or authentication system.
+
+Writing those limitations down prevents the agent from inventing workarounds. It can instead explain the boundary and propose a supported alternative.
+
+This is especially important when a developer asks to "replace" an existing backend. The old service may also send notifications, sync a CRM, or run business logic. The skill requires the agent to identify those responsibilities before removing anything.
+
+## Make stop conditions explicit
+
+Good instructions do not only say what to do. They say when not to continue.
+
+The Formivo skill stops for missing configuration, uncertain API behaviour, unauthorized production submissions, and requests that would require unrelated security or business-logic changes.
+
+Those stop conditions turn an open-ended generation task into a controlled workflow. They also make the agent's final report more trustworthy because "I could not verify this" becomes an acceptable outcome instead of something to hide.
+
+## Separate rules from reference material
+
+`SKILL.md` should guide the task. Reference files should hold the detail.
+
+The Formivo repository splits endpoint rules, security, redirects, errors, testing, troubleshooting, framework guides, and examples into separate files. The agent loads only what the current task needs.
+
+That structure improves both context efficiency and maintenance. A change to one part of the contract does not require rewriting the entire skill.
+
+## Finish with a checklist
+
+A completion checklist converts "done" into observable claims:
+
+- the project was inspected;
+- the real endpoint was used;
+- the existing form was preserved;
+- loading, success, and error states exist;
+- errors branch on status and code;
+- no secret or unnecessary dependency was added;
+- no unauthorized production submission was sent;
+- the report names changed files and remaining configuration.
+
+The checklist is not bureaucracy. It is the difference between a confident answer and a verified integration.
+
+## The lesson
+
+A reliable Agent Skill is a small operating manual for a specific product. It works because it is inspect-first, explicit about invariants, honest about limitations, and strict about stop conditions.
+
+The [Formivo Agent Skill](https://github.com/FormivoDev/skills) applies those ideas to [Formivo](/products/formivo), but the pattern transfers to any integration where guessing creates expensive mistakes.

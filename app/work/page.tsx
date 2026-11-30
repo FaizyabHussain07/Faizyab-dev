@@ -7,7 +7,7 @@ import { buildMetadata } from '@/lib/metadata'
 import { breadcrumbSchema, webPageSchema } from '@/lib/structured-data'
 
 export const metadata = buildMetadata({
-  title: 'Experience & Independent Work · Faizyab Hussain',
+  title: 'Experience & Independent Work',
   description:
     'The professional history of Faizyab Hussain: independent full-stack development, a three-month technology internship at Kohaq, and the DevWeaveX business initiative.',
   path: '/work',

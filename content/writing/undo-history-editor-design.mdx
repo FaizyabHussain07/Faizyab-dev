@@ -1,0 +1,82 @@
+---
+title: 'Undo history is what makes an editor usable'
+description: 'BuildLayout as a case study in designing a safe direct-manipulation editor: gesture-sized undo steps, redo, predictable state and a history model that stays fast.'
+date: '2026-10-19'
+category: 'Engineering notes'
+tags:
+  - 'react'
+  - 'editor'
+  - 'architecture'
+  - 'ux'
+published: true
+slug: 'undo-history-editor-design'
+---
+
+A drawing tool asks the user to make decisions. Move a wall, resize a room, rotate a chair, try a different layout. If every action feels final, people stop exploring.
+
+BuildLayout is a browser-based floor plan editor with snapping, layers, templates, autosave and export. The feature that makes those features feel safe is not the export button. It is undo history.
+
+## One gesture should be one undo step
+
+A drag produces many state updates. The pointer moves, the wall stretches, the measurements change, the canvas redraws. If every update is committed to history, one undo moves the wall back by a few pixels.
+
+The useful unit is the gesture, not the animation frame:
+
+1. Capture the state when the drag begins.
+2. Update the live state as the pointer moves.
+3. Commit one history entry when the gesture ends.
+4. Let undo restore the state from before the gesture.
+
+That small distinction is the difference between an editor that feels precise and one that feels broken.
+
+## Snapshots are simple, until the document grows
+
+The easiest history model stores a snapshot of the document before each action. It is easy to reason about and easy to serialize.
+
+The cost is memory and copying. A detailed floor plan can contain many walls, rooms, furniture items and labels. Storing fifty full copies gets expensive quickly.
+
+A command-based model stores the operation instead: move this wall by this delta, resize this room to these dimensions. It uses less memory but requires every operation to be reversible and correctly scoped.
+
+For a small editor, snapshots are often the right starting point. The important thing is to measure the document size before assuming a more complex model is necessary.
+
+## Keep the live document separate from history
+
+The canvas should render from one current state. History is a record of how that state changed, not a second source of truth.
+
+A minimal model looks like this:
+
+```ts
+type History<T> = {
+  past: T[]
+  present: T
+  future: T[]
+}
+```
+
+On commit, push the previous state onto `past` and clear `future`. On undo, move the current state to `future` and restore the last past state. On redo, reverse the operation.
+
+The exact data structure can change. The invariant should not: there is always one current document, and history points to complete states or complete commands.
+
+## Redo is not optional
+
+Users undo by accident all the time. If undo clears the ability to redo, the editor turns a small mistake into a lost action.
+
+Redo also communicates that the history model is coherent. A user can step backward, inspect the result and step forward again without the document changing in unexpected ways.
+
+## Keyboard shortcuts need focus discipline
+
+Undo and redo are expected to work from the canvas, but not while the user is typing in a text field. The shortcut handler must respect the active input and avoid stealing native text undo.
+
+The same applies to selection and deletion. An editor should not delete a wall because the user pressed Backspace while renaming a room.
+
+## Autosave and export read the same state
+
+BuildLayout autosaves locally and exports PNG, a print-ready A3 sheet and JSON. Those features should operate on the same current document that the canvas renders.
+
+If autosave reads from a stale snapshot or export uses a different geometry model, the user sees a file that does not match the screen. Sharing one state model across editing, persistence and export prevents that drift.
+
+## History is a trust feature
+
+A user will try the unusual layout, drag the wall across the room and delete the furniture if they know they can get back. That willingness to explore is what makes a direct-manipulation tool useful.
+
+Undo history is not polish added at the end. It is part of the editor's contract: actions are reversible, gestures are understandable, and the document on screen is the document that gets saved.

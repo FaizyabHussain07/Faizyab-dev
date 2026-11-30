@@ -1,19 +1,58 @@
-import { ExternalLink } from '@/components/content/external-link'
-import { LinkLike } from '@/components/content/link-like'
-import { JsonLd } from '@/components/content/json-ld'
-import { PageHeading } from '@/components/content/page-heading'
-import { Section } from '@/components/content/section'
+import Link from 'next/link'
+
 import { ContactForm } from '@/components/content/contact-form'
+import { ExternalLink } from '@/components/content/external-link'
+import { JsonLd } from '@/components/content/json-ld'
+import { GitHubIcon, LinkedInIcon, MailIcon, MapPinIcon, XIcon } from '@/components/ui/icons'
 import { profile } from '@/data/profile'
 import { buildMetadata } from '@/lib/metadata'
 import { breadcrumbSchema, webPageSchema } from '@/lib/structured-data'
 
 export const metadata = buildMetadata({
-  title: 'Contact Faizyab Hussain',
+  title: 'Contact',
   description:
     'Get in touch with Faizyab Hussain, an AI-focused full-stack developer and independent product builder based in Karachi, Pakistan.',
   path: '/contact',
 })
+
+const channels = [
+  {
+    label: 'Email',
+    value: profile.email,
+    href: `mailto:${profile.email}`,
+    icon: MailIcon,
+    external: false,
+  },
+  {
+    label: 'LinkedIn',
+    value: 'faizyabhussain',
+    href: profile.links.linkedin,
+    icon: LinkedInIcon,
+    external: true,
+  },
+  {
+    label: 'GitHub',
+    value: 'FaizyabHussain07',
+    href: profile.links.github,
+    icon: GitHubIcon,
+    external: true,
+  },
+  {
+    label: 'X',
+    value: 'FaizyabHus74391',
+    href: profile.links.x,
+    icon: XIcon,
+    external: true,
+  },
+]
+
+const topics = [
+  'Software projects, especially where AI is genuinely part of the product.',
+  'Full-stack or AI engineering work, in a team or as a collaborator.',
+  'Remote roles, internships and freelance engagements.',
+  'A project, a piece of code or an idea that needs a second opinion.',
+  'Anything about how I work, how I learn, or what I have built.',
+]
 
 export default function ContactPage() {
   return (
@@ -23,6 +62,7 @@ export default function ContactPage() {
           path: '/contact',
           name: 'Contact',
           description: 'Ways to get in touch with Faizyab Hussain.',
+          type: 'ContactPage',
         })}
       />
       <JsonLd
@@ -32,95 +72,131 @@ export default function ContactPage() {
         ])}
       />
 
-      <div className="measure container-safe">
-        <div className="pt-12 sm:pt-16">
-          <PageHeading
-            eyebrow="Contact"
-            title="Get in touch"
-            description="I am always glad to hear from people building things, working on interesting problems, or simply wanting to compare notes. Email is the fastest way to reach me. If you would rather send a message through a form, there is one below."
-          />
-        </div>
+      <div className="shell px-5 py-12 sm:px-8 sm:py-16">
+        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-14">
+          {/* Left: intent and direct channels */}
+          <div>
+            <p className="eyebrow">Contact</p>
+            <h1 className="mt-3 max-w-xl font-serif text-[2.25rem] leading-[1.05] tracking-[-0.015em] text-ink sm:text-[3rem]">
+              Let&apos;s build something worth shipping.
+            </h1>
+            <p className="mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-ink-secondary">
+              I am glad to hear from people building things, working on
+              interesting problems, or simply wanting to compare notes. Email is
+              the fastest way to reach me. The form on the right works too.
+            </p>
 
-        <div className="mt-10 max-w-2xl">
-          <h2 className="eyebrow border-b border-rule pb-3">Direct</h2>
-          <dl className="mt-4">
-            <div className="grid gap-1 border-b border-rule py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
-              <dt className="text-[0.9375rem] font-medium text-ink">Email</dt>
-              <dd className="text-[0.9375rem]">
-                <LinkLike href={`mailto:${profile.email}`}>
-                  {profile.email}
-                </LinkLike>
-              </dd>
-            </div>
-            <div className="grid gap-1 border-b border-rule py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
-              <dt className="text-[0.9375rem] font-medium text-ink">LinkedIn</dt>
-              <dd className="text-[0.9375rem]">
-                <ExternalLink href={profile.links.linkedin}>
-                  {profile.links.linkedin.replace('https://www.linkedin.com/in/', '')}
-                </ExternalLink>
-              </dd>
-            </div>
-            <div className="grid gap-1 border-b border-rule py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
-              <dt className="text-[0.9375rem] font-medium text-ink">GitHub</dt>
-              <dd className="text-[0.9375rem]">
-                <ExternalLink href={profile.links.github}>
-                  {profile.links.github.replace('https://github.com/', '')}
-                </ExternalLink>
-              </dd>
-            </div>
-            <div className="grid gap-1 border-b border-rule py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
-              <dt className="text-[0.9375rem] font-medium text-ink">X</dt>
-              <dd className="text-[0.9375rem]">
-                <ExternalLink href={profile.links.x}>
-                  {profile.links.x.replace('https://x.com/', '')}
-                </ExternalLink>
-              </dd>
-            </div>
-            <div className="grid gap-1 border-b border-rule py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
-              <dt className="text-[0.9375rem] font-medium text-ink">Based in</dt>
-              <dd className="text-[0.9375rem] text-ink-secondary">
-                {profile.location.city}, {profile.location.region},{' '}
-                {profile.location.country}
-              </dd>
-            </div>
-          </dl>
-        </div>
+            <a
+              href={`mailto:${profile.email}`}
+              className="mt-7 inline-flex items-center gap-2 font-serif text-[1.5rem] text-ink underline decoration-rule underline-offset-[0.25em] transition-colors hover:text-link hover:decoration-link sm:text-[1.75rem]"
+            >
+              <MailIcon className="h-5 w-5" />
+              {profile.email}
+            </a>
 
-        <Section title="Send a message" className="mt-12">
-          <p className="mb-6 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-secondary">
-            If email feels like too much commitment for a first note, use the
-            form below. It sends straight to my inbox through FormSubmit, so
-            there is no separate sign-up.
-          </p>
-          <div className="rounded-sm border border-rule bg-surface/40 p-6 sm:p-8">
-            <ContactForm />
-          </div>
-        </Section>
-
-        <Section title="What I am glad to talk about" className="mt-12">
-          <ul className="max-w-2xl space-y-2 text-[1.0625rem] leading-relaxed text-ink-secondary">
-            {[
-              'Software projects, especially where AI is genuinely part of the product.',
-              'Full-stack and AI engineering work, in a team or as a collaborator.',
-              'Remote roles, internships and freelance engagements.',
-              'Reviewing a project, a piece of code, or an idea that needs a second opinion.',
-              'Anything about how I work, how I learn, or what I have built.',
-            ].map((item) => (
-              <li key={item} className="flex gap-3">
-                <span aria-hidden="true" className="mt-[0.55em] h-[3px] w-[3px] shrink-0 self-start rounded-full bg-ink-muted" />
-                <span>{item}</span>
+            <ul className="mt-8 divide-y divide-rule border-y border-rule">
+              {channels.map(({ label, value, href, icon: Icon, external }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    target={external ? '_blank' : undefined}
+                    rel={external ? 'noreferrer noopener' : undefined}
+                    className="group flex items-center gap-3 py-3.5 text-[0.9375rem] transition-colors hover:text-link"
+                  >
+                    <span className="icon-btn">
+                      <Icon />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-xs text-ink-muted">
+                        {label}
+                      </span>
+                      <span className="block truncate text-ink group-hover:text-link">
+                        {value}
+                      </span>
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="text-ink-muted transition-transform duration-200 group-hover:translate-x-0.5"
+                    >
+                      →
+                    </span>
+                  </a>
+                </li>
+              ))}
+              <li className="flex items-center gap-3 py-3.5 text-[0.9375rem]">
+                <span className="icon-btn">
+                  <MapPinIcon />
+                </span>
+                <span>
+                  <span className="block text-xs text-ink-muted">Based in</span>
+                  <span className="block text-ink">
+                    {profile.location.city}, {profile.location.country}
+                  </span>
+                </span>
               </li>
-            ))}
-          </ul>
-        </Section>
+            </ul>
 
-        <Section>
-          <p className="max-w-2xl text-[0.9375rem] leading-relaxed text-ink-secondary">
-            A note on this site: it is a personal archive, not a business. The
-            form sends to my inbox and only me. Nothing you write here is
-            collected by a third party.
+            <div className="mt-8">
+              <h2 className="eyebrow">Glad to talk about</h2>
+              <ul className="mt-3 space-y-2 text-[0.9375rem] leading-relaxed text-ink-secondary">
+                {topics.map((topic) => (
+                  <li key={topic} className="flex gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="mt-[0.6em] h-1 w-1 shrink-0 rounded-full bg-gold"
+                    />
+                    <span>{topic}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <p className="mt-8 text-[0.8125rem] leading-relaxed text-ink-muted">
+              Prefer to see the work first?{' '}
+              <Link href="/products" className="link">
+                Browse the products
+              </Link>{' '}
+              or{' '}
+              <Link href="/about" className="link">
+                read the about page
+              </Link>
+              .
+            </p>
+          </div>
+
+          {/* Right: form */}
+          <div className="card p-5 sm:p-7">
+            <div className="border-b border-rule pb-4">
+              <h2 className="font-serif text-[1.5rem] leading-tight text-ink">
+                Send a message
+              </h2>
+              <p className="mt-1.5 text-[0.875rem] leading-relaxed text-ink-secondary">
+                Your message is delivered to my email. No account is needed.
+              </p>
+            </div>
+            <div className="pt-5">
+              <ContactForm />
+            </div>
+          </div>
+        </div>
+
+        {/* Closing */}
+        <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-rule pt-8 sm:flex-row sm:items-center">
+          <p className="max-w-xl text-[0.9375rem] leading-relaxed text-ink-secondary">
+            If none of this fits yet, that is fine. The{' '}
+            <Link href="/blog" className="link">
+              blog
+            </Link>{' '}
+            and the{' '}
+            <Link href="/now" className="link">
+              now page
+            </Link>{' '}
+            are the easiest way to see what I am working on.
           </p>
-        </Section>
+          <ExternalLink href={profile.links.portfolio} className="link text-[0.8125rem]">
+            Previous portfolio
+          </ExternalLink>
+        </div>
       </div>
     </>
   )

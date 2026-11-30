@@ -23,7 +23,7 @@ export async function GET() {
 
   const items = articles
     .map((article) => {
-      const url = `${SITE_URL}/writing/${article.slug}`
+      const url = `${SITE_URL}/blog/${article.slug}`
       return `    <item>
       <title>${escapeXml(article.title)}</title>
       <link>${url}</link>
@@ -38,8 +38,8 @@ export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${escapeXml(SITE.name)} · Writing</title>
-    <link>${SITE_URL}/writing</link>
+    <title>${escapeXml(SITE.name)} · Blog</title>
+    <link>${SITE_URL}/blog</link>
     <description>${escapeXml(SITE.description)}</description>
     <language>en</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>

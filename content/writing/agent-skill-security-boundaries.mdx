@@ -1,0 +1,97 @@
+---
+title: 'Security boundaries for Agent Skills and public form endpoints'
+description: 'How the Formivo Agent Skill handles public write endpoints, origin rules, server proxies, redirects, personal data, and safe testing without inventing authentication.'
+date: '2026-11-27'
+category: 'Engineering notes'
+tags:
+  - 'security'
+  - 'ai'
+  - 'forms'
+  - 'api'
+published: true
+slug: 'agent-skill-security-boundaries'
+---
+
+A public form endpoint is a write-only door on the internet. It needs to be easy for legitimate forms to use and hard to abuse. That combination produces security decisions that are easy to get wrong if an agent fills the gaps with assumptions.
+
+The [Formivo Agent Skill](https://github.com/FormivoDev/skills) handles this by making the boundary explicit: Formivo has no API key, the Form ID is public, origin rules are not authentication, and the integrating application keeps its own security responsibilities.
+
+## A public endpoint is not an authenticated API
+
+Formivo accepts submissions at:
+
+```http
+POST https://formivo.faizyab.me/api/f/{formId}
+```
+
+There is no authentication header, cookie, or API key. That is intentional. The endpoint accepts a lead and stores it; it does not expose a read API or return anything sensitive.
+
+The security mistake is to treat the Form ID as a secret. It identifies the form, but anyone who knows it can attempt a write. Hiding it in a server proxy does not turn it into authorization.
+
+The real controls are structural validation, rate limits, quotas, form status, origin policy for browser traffic, and the application's own abuse handling.
+
+## Origin rules are a speed bump
+
+An origin allow-list can reject a browser request from an unapproved site. It cannot prove who sent a request. Scripts and server-side clients can omit or forge `Origin` outside a browser.
+
+That distinction matters when designing a proxy. If the browser calls your server and your server calls Formivo, the Formivo request has no browser origin. The allow-list does not protect that path.
+
+The skill therefore treats origin policy as a low-effort abuse control, not an identity system.
+
+## Server proxies change the rate-limit shape
+
+A server-side proxy can be useful for validation, enrichment, authentication in your own application, and redirect control. It also aggregates traffic behind one IP address.
+
+The documented Formivo limits are:
+
+- 120 requests per minute per form;
+- 60 requests per minute per IP across forms;
+- 30 requests per minute per form and IP combination.
+
+A busy proxy can hit the shared IP bucket before an individual form looks busy. The integration must handle `429`, respect `Retry-After`, and avoid retry storms.
+
+A proxy is not automatically safer. Sometimes a direct browser request is the simpler and more scalable choice.
+
+## Keep CSRF protection where it belongs
+
+The public Formivo endpoint is cookie-free and unauthenticated, so it does not need a CSRF token. But your own server route may use a session.
+
+If you proxy through an authenticated route, keep that route's existing CSRF protection. Integrating a public form backend is not a reason to disable middleware or weaken authorization in the surrounding application.
+
+This is a common agent failure mode: changing one integration by deleting security code that looked unrelated.
+
+## Redirects need their own threat model
+
+For native HTML submissions, Formivo supports `_redirect` with an absolute `http` or `https` destination after a successful post.
+
+That creates an open-redirect risk if the destination comes from user-controlled input. The skill requires a fixed destination, a same-origin policy, or an explicit allow-list.
+
+JSON and `fetch` integrations should ignore `_redirect` and navigate in application code after confirmed success. The destination must be validated there too.
+
+## Do not turn leads into log data
+
+A submission contains personal information. Logging the full payload to debug one request can create a second datastore of names, email addresses, phone numbers, and messages.
+
+The safer diagnostic record is small:
+
+- form ID;
+- timestamp;
+- HTTP status;
+- error code;
+- request identifier if one exists.
+
+Render API error messages as text, not HTML. Do not send submission contents to analytics, session replay, or error trackers.
+
+## Test with permission
+
+A real form submission has side effects. It creates a lead and consumes quota.
+
+The skill's default is a mock, local interception, or the dashboard test action. The dashboard action still creates a real lead, but it verifies storage rather than the website's public request path.
+
+An authorized end-to-end test should use a dedicated test form, clearly fake data, and one submission rather than a burst. It should never use a real customer's information or intentionally exhaust production limits.
+
+## The lesson
+
+Security for an Agent Skill is mostly about refusing false comfort. A public ID is not a secret. An origin header is not authentication. A proxy is not automatically safer. A successful response is not permission to log the payload.
+
+The [Formivo Agent Skill](https://github.com/FormivoDev/skills) is valuable because it states those boundaries before the agent writes code, keeping the integration aligned with the real security model of [Formivo](/products/formivo).

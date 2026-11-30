@@ -6,7 +6,7 @@ import { buildMetadata } from '@/lib/metadata'
 import { breadcrumbSchema, webPageSchema } from '@/lib/structured-data'
 
 export const metadata = buildMetadata({
-  title: 'Uses · Faizyab Hussain',
+  title: 'Uses',
   description:
     'The editor, languages, hosting, AI tools and hardware Faizyab Hussain actually works with every day.',
   path: '/uses',

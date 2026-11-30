@@ -1,0 +1,86 @@
+---
+title: 'Designing a form endpoint that existing websites can adopt'
+description: 'The API decisions behind Formivo: accepting forms that already exist, keeping the endpoint contract stable, and being honest about what a form secret can and cannot protect.'
+date: '2026-11-27'
+category: 'Build logs'
+tags:
+  - 'api'
+  - 'forms'
+  - 'nextjs'
+  - 'product'
+published: true
+slug: 'formivo-endpoint-contract'
+---
+
+Formivo has one compatibility promise: you should not rebuild a form that already works. The developer changes the endpoint, the submissions arrive in a dashboard, and the existing interface stays where it is. That sounds simple until the endpoint has to accept HTML forms, React forms, WordPress, Webflow and whatever someone pasted into a template three years ago.
+
+This is the contract I keep coming back to while building [Formivo](/products/formivo).
+
+## One endpoint and one identifier
+
+The public shape is deliberately small. Each form has an endpoint and a secret, and the endpoint accepts a POST. The URL is versioned, so the integration path is explicit:
+
+```text
+POST https://api.formivo-three.vercel.app/v1/forms/{id}
+```
+
+A basic integration is still a basic HTML form:
+
+```html
+<form action="https://api.formivo-three.vercel.app/v1/forms/{id}" method="POST">
+  <input type="hidden" name="_formivo_secret" value="your-form-secret" />
+  <input name="name" type="text" required />
+  <input name="email" type="email" required />
+  <textarea name="message" required></textarea>
+  <button type="submit">Send</button>
+</form>
+```
+
+The identifier selects the form. The secret is not a login session; it is part of the integration contract. Keeping it out of a React bundle is a good idea when the integration is server-side, but a public HTML form necessarily exposes its values to the browser. The design has to be honest about that.
+
+## Accept what browsers actually send
+
+An endpoint for existing forms cannot demand a perfect payload. Browsers submit `application/x-www-form-urlencoded` by default. React code may send JSON. WordPress plugins add fields. Webflow adds a hidden token. Rejecting a submission because it contains an unexpected field is how a product loses a real lead.
+
+The parser therefore separates the envelope from the payload:
+
+1. Read the content type.
+2. Parse form data or JSON into a plain record.
+3. Validate only what the product genuinely requires.
+4. Keep the remaining fields as data instead of discarding them.
+
+That does not mean accepting unlimited input. Body-size limits, field limits and validation still matter. The difference is between a controlled boundary and guessing what a third-party form must look like.
+
+## Version the URL, not the customer's anxiety
+
+The `/v1` segment is a promise. Inside v1, changes should be additive: a new response field is fine, a new optional header is fine, silently changing the meaning of an existing field is not.
+
+When a breaking change is unavoidable, it gets a new version and a migration note. The old endpoint keeps working during the transition. For a form backend, compatibility is the product. A clever feature is worthless if every client has to update their site before they can use it.
+
+## A secret is not an origin check
+
+`Origin`, `Referer` and CORS are useful signals, but none of them is a strong security boundary for a public form. A script running outside a browser does not have to behave like a fetch from your landing page.
+
+The secret identifies the integration. Rate limits, honeypots and spam heuristics handle abuse. If an action is truly sensitive, it needs a real authenticated session on the server, not a hidden input and a hopeful CORS policy.
+
+## Errors that a developer can act on
+
+A developer integrating Formivo should never have to guess whether a failure came from parsing, the secret, validation or the datastore. The response should say what happened without leaking internals.
+
+A small, stable error shape is enough:
+
+```json
+{
+  "error": {
+    "code": "invalid_submission",
+    "message": "The email field is required.",
+    "fields": { "email": "required" }
+  }
+}
+```
+
+The exact wording can improve. The code and shape should not change under v1.
+
+## The lesson
+
+The strongest form backend is the one that meets the customer where they are. That means ordinary HTTP, boring versions, forgiving payloads and strict limits where they count. Formivo is not trying to own the form component; it is trying to own the messy, valuable moment after the submit button is pressed.

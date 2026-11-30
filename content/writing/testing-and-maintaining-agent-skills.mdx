@@ -1,0 +1,140 @@
+---
+title: 'Testing and maintaining an Agent Skill repository'
+description: 'A practical test and maintenance plan for Agent Skills, using the Formivo repository to cover mocked requests, status handling, safe end-to-end checks, discovery validation, and documentation drift.'
+date: '2026-11-26'
+category: 'Build logs'
+tags:
+  - 'ai'
+  - 'testing'
+  - 'developer-experience'
+  - 'open-source'
+published: true
+slug: 'testing-and-maintaining-agent-skills'
+---
+
+An Agent Skill is documentation that changes agent behaviour. That makes it easy to treat as "just Markdown" and hard to trust in production.
+
+The instructions may be wrong. The product contract may drift. An example may compile but use the wrong status handling. A new agent may discover the skill in a different directory.
+
+The [Formivo Agent Skill](https://github.com/FormivoDev/skills) includes a testing and verification reference because a reliable skill needs more than good prose.
+
+## Test from the cheapest layer upward
+
+The safest test is the one with the fewest side effects.
+
+### Static checks
+
+Start with the project itself:
+
+- typecheck the integration;
+- lint the changed files;
+- confirm the endpoint is not `YOUR_FORM_ID`;
+- confirm the request uses `POST`;
+- confirm the content type is accepted;
+- confirm payload keys match the form fields;
+- confirm no secret was added.
+
+These checks catch accidental placeholders and obvious contract mistakes without creating a lead.
+
+### Mocked requests
+
+A mocked `fetch` verifies the integration logic without network access or quota usage.
+
+The test should assert the method, URL, headers, and payload, then exercise the response branches that matter:
+
+- `201` JSON success;
+- `200` idempotent replay;
+- `422` validation failure;
+- `429` with `Retry-After`;
+- `500`;
+- network rejection;
+- a non-JSON response.
+
+The last case matters because an HTML thank-you page is valid for a native form but will break a client that calls `response.json()` without a guard.
+
+### Browser checks with interception
+
+A browser test can verify loading state, preserved input, accessible announcements, and reset behaviour while a local stub intercepts the request.
+
+That tests the user-facing flow without sending a real submission.
+
+### Dashboard test action
+
+The Formivo dashboard's **Send test submission** action verifies that a lead can be stored and displayed. It creates a real lead and counts toward usage.
+
+It does not prove that the website's public endpoint, origin policy, or browser request is configured correctly. Storage and transport are different layers.
+
+### Authorized end-to-end test
+
+The final layer is one real request with permission:
+
+- use a dedicated test form;
+- use clearly fake values;
+- send one submission;
+- confirm the lead appears in the correct form and workspace;
+- report exactly what was verified.
+
+Do not use a production customer form or real personal data for convenience.
+
+## Branch on status and code
+
+A test suite should encode the difference between errors that need a fix and errors that may be retried.
+
+| Response | Expected behaviour |
+|:--|:--|
+| `201` | Treat as created success. |
+| `200` JSON | Treat as idempotent replay success. |
+| `400` | Fix the request; do not retry unchanged. |
+| `402 QUOTA_EXCEEDED` | Stop and tell the owner to check usage. |
+| `403` | Fix the origin allow-list or use a server-side path. |
+| `404 FORM_NOT_FOUND` | Re-copy the real endpoint. |
+| `409 FORM_INACTIVE` | Resume the form; do not loop. |
+| `413` | Reduce the payload. |
+| `422` | Fix the structural validation failure. |
+| `429` | Wait for `Retry-After`, then retry with the same key. |
+| `5xx` | Retry with backoff and an idempotency key. |
+
+Message text is for humans. Status and error code are for control flow.
+
+## Validate skill discovery
+
+A skill that cannot be discovered is not useful. From a checkout, the Formivo repository supports:
+
+```bash
+npx skills add . --list
+```
+
+To install the local copy while iterating:
+
+```bash
+npx skills add . --skill formivo -a claude-code
+```
+
+Discovery validation catches structural problems before publishing. The `<name>/SKILL.md` convention is part of the package, not a cosmetic folder name.
+
+## Keep claims tied to the source
+
+The Formivo skill states that its facts were verified against the Formivo V2 source. That is the right maintenance model.
+
+Before changing a technical claim:
+
+1. inspect the implementation;
+2. reproduce the behaviour when possible;
+3. update the relevant reference file;
+4. update `SKILL.md` only if the workflow changes;
+5. record the change in the changelog;
+6. check examples against the new contract.
+
+Documentation drift is inevitable when the product moves. The fix is a verification habit, not a longer disclaimer.
+
+## Separate security reports from public issues
+
+The repository includes a security policy and asks for private vulnerability reports. That separation matters for a skill that documents a public endpoint and integration patterns.
+
+A public issue is appropriate for a typo or a broken example. A reproducible vulnerability should include the smallest safe demonstration and no real submission contents.
+
+## The lesson
+
+Maintaining an Agent Skill means maintaining a contract. Test the transport, test the states, validate discovery, and verify every technical claim against the product.
+
+The [Formivo Agent Skill](https://github.com/FormivoDev/skills) is a useful model because it makes testing permission-aware and reporting explicit: say what ran, say what did not, and never call an integration fully tested when only the code was inspected.

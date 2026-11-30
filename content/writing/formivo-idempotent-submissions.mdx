@@ -1,0 +1,75 @@
+---
+title: 'Duplicate submissions are normal: idempotency for form endpoints'
+description: 'Why retries and double clicks create duplicate leads, and how idempotency keys, request fingerprints and database constraints make a form endpoint safer without pretending exactly-once delivery exists.'
+date: '2026-11-14'
+category: 'Guides'
+tags:
+  - 'api'
+  - 'reliability'
+  - 'postgresql'
+  - 'forms'
+published: true
+slug: 'formivo-idempotent-submissions'
+---
+
+A user clicks submit. The request reaches the server, the server stores the lead, and the response is lost on the way back. The user sees an error and clicks again. Now there are two leads.
+
+This is not an edge case. It is the normal behaviour of networks, browsers and people. A form endpoint that treats every request as a new event will eventually create duplicates that somebody has to clean up by hand.
+
+While building [Formivo](/products/formivo), idempotency became less of an advanced API feature and more of a basic correctness requirement.
+
+## At-least-once is the realistic starting point
+
+Distributed systems do not give you exactly-once delivery for free. A timeout can happen after the write committed. A retry can arrive while the first request is still running. A double click can send two nearly identical requests before the interface has a chance to disable the button.
+
+The server has to assume that a request may be delivered more than once. The job is to make repeating a request safe.
+
+## Give the caller a key
+
+An idempotency key is a value the client generates for one logical submission. If the client retries the same submission, it sends the same key. The server records the key and the result, then returns the original result when the key is seen again.
+
+For a form endpoint, the key can be optional. A plain HTML form can still work without one. When present, it gives server-rendered integrations a way to make retries safe:
+
+```http
+POST /v1/forms/{id}
+Idempotency-Key: 8a7f...c21
+Content-Type: application/json
+```
+
+The key belongs to the integration, not the lead. A new submission from the same person tomorrow should normally have a new key.
+
+## Enforce it in the database
+
+Checking for an existing key in application code is not enough. Two requests can race between the check and the insert. The database constraint is what makes the guarantee real:
+
+```sql
+create unique index leads_form_idempotency_key
+  on leads (form_id, idempotency_key)
+  where idempotency_key is not null;
+```
+
+When the second request arrives, the unique index rejects the duplicate. The handler can then load the original lead and return the same successful response instead of turning a retry into an error.
+
+The scope matters. Two different forms may legitimately use the same client-generated key, so the uniqueness constraint includes `form_id`.
+
+## Reusing a key with a different payload is suspicious
+
+An idempotency key is a promise that the request is the same. If a client reuses a key but changes the message or email, the server should not silently return the first result as if the second payload had been accepted.
+
+The safer behaviour is to compare a request fingerprint with the stored one and return a conflict when they differ. That turns a client bug into a clear signal instead of a lost update.
+
+## Use fingerprints as a fallback
+
+Not every integration can generate a key. A normalised fingerprint of the form, payload and a short time window can help detect obvious duplicates, but it is a heuristic, not a guarantee. Two genuine people can submit the same message, and a user can correct a field seconds later.
+
+A fingerprint should reduce noise, not become the primary key for human behaviour. When in doubt, keep the data and let the dashboard mark the possible duplicate.
+
+## Make the interface honest too
+
+The backend can only protect against retries it can identify. The form should also disable the submit button while a request is in flight, preserve the entered values after an error, and avoid resetting the form before a success response arrives.
+
+Those are small UX decisions with a direct effect on data quality. A double click that never leaves the browser is the cheapest duplicate to prevent.
+
+## The lesson
+
+Idempotency does not mean pretending networks are perfect. It means designing for the retries that will happen. For Formivo, the combination of an optional key, a database constraint and a careful client flow makes a lost response recoverable without creating a second lead. Exactly-once delivery is not the goal; safe repetition is.

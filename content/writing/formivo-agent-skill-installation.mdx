@@ -1,0 +1,129 @@
+---
+title: 'Install and use the Formivo Agent Skill'
+description: 'A practical guide to installing the official Formivo Agent Skill with the Skills CLI, choosing an agent, and connecting an existing form without guessing configuration.'
+date: '2026-11-29'
+category: 'Guides'
+tags:
+  - 'ai'
+  - 'forms'
+  - 'developer-experience'
+  - 'formivo'
+published: true
+slug: 'formivo-agent-skill-installation'
+---
+
+The [Formivo Agent Skill](https://github.com/FormivoDev/skills) teaches a coding agent how to connect an existing form to [Formivo](/products/formivo) without replacing the form's design, validation, or business logic.
+
+It works with agents supported by the `skills` CLI, including Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI, OpenCode, Qoder, and Windsurf.
+
+## Requirements
+
+Before installing, you need:
+
+- Node.js 22.20 or later;
+- a Formivo account with a form;
+- the form's UUID or full endpoint from the **Integration** tab;
+- network access to `https://formivo.faizyab.me`.
+
+Formivo submissions do not require an API key. The Form ID is public, but it must be the correct one.
+
+## Install into the current project
+
+Run the command from the project that should receive the skill:
+
+```bash
+npx skills add FormivoDev/skills
+```
+
+The CLI asks which skill and which agent to install to. To skip the prompts for one agent:
+
+```bash
+npx skills add FormivoDev/skills --skill formivo -a claude-code -y
+```
+
+To install the same skill for several agents:
+
+```bash
+npx skills add FormivoDev/skills --skill formivo -a claude-code -a cursor
+```
+
+Project installation is the default. That keeps the skill scoped to the codebase where it is used.
+
+## Install globally
+
+If you want the skill available across projects, add `-g`:
+
+```bash
+npx skills add FormivoDev/skills --skill formivo -g
+```
+
+Global installation is convenient, but the agent must still inspect each project and confirm the correct Form ID. A global skill does not create global form configuration.
+
+## Inspect before installing
+
+To list what the repository contains without installing it:
+
+```bash
+npx skills add FormivoDev/skills --list
+```
+
+To try the skill without installing it:
+
+```bash
+npx skills use FormivoDev/skills@formivo --agent claude-code
+```
+
+Omit `--agent` to print the prompt instead of launching an agent. This is useful when you want to review the instructions before giving an agent permission to edit files.
+
+## Ask for the integration in normal language
+
+After installation, a request can be as simple as:
+
+> Connect this contact form to Formivo.
+
+Or more specific:
+
+> Integrate Formivo into my Next.js application. Preserve the current design and validation, and show inline loading, success, and error states.
+
+The skill should make the agent inspect the project first. It should detect the framework, find the real form, identify the current submission path, and ask for the Form ID if it is missing.
+
+It should not invent a UUID or leave `YOUR_FORM_ID` in the code.
+
+## Choose the smallest integration
+
+The skill covers several paths:
+
+| Project | Suitable method |
+|:--|:--|
+| Plain HTML | Native `<form method="POST">` |
+| Vanilla JavaScript | `fetch` with JSON |
+| React | Submit handler with inline states |
+| Next.js App Router | Client `fetch`, Server Action, or route handler |
+| Next.js Pages Router | API route proxy or client `fetch` |
+| PHP | Direct post or server-side cURL proxy |
+
+The right choice depends on the existing project. A static site that must work without JavaScript should usually keep a native form. A React application with an existing submit handler can usually keep that handler and change the transport.
+
+## What a good result includes
+
+A completed integration should:
+
+- preserve labels, field names, styling, accessibility, and validation;
+- use `POST` to the exact Formivo endpoint;
+- handle loading, success, and failure;
+- keep entered values after an error;
+- branch on HTTP status and `error.code`, not message prose;
+- avoid secrets and unnecessary dependencies;
+- report any dashboard configuration that is still required.
+
+## Test without creating accidental leads
+
+The safest first test is a mock or local interception. A real submission creates a real lead and counts toward usage, so it should be authorized and use clearly fake data.
+
+The Formivo dashboard also has a **Send test submission** action. It verifies dashboard storage, but it does not prove that the website's public request wiring works.
+
+## The lesson
+
+Installing a skill is quick. The valuable part is the workflow it brings: inspect first, preserve the existing form, confirm the real endpoint, and verify the response contract instead of guessing.
+
+Start with the [repository instructions](https://github.com/FormivoDev/skills), install the skill into one project, and review the agent's plan before allowing a real submission.

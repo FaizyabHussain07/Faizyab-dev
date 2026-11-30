@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter, JetBrains_Mono, Newsreader } from 'next/font/google'
 
+import { Analytics } from '@/components/analytics'
 import { JsonLd } from '@/components/content/json-ld'
 import { SiteFooter } from '@/components/layout/site-footer'
 import { SiteHeader } from '@/components/layout/site-header'
@@ -28,6 +29,15 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 })
 
+const verification: Metadata['verification'] = {
+  ...(process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : {}),
+  ...(process.env.BING_SITE_VERIFICATION
+    ? { other: { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } }
+    : {}),
+}
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -45,7 +55,7 @@ export const metadata: Metadata = {
       'application/rss+xml': '/rss.xml',
     },
     languages: {
-      en: '/',
+      'en-US': '/',
     },
   },
   openGraph: {
@@ -84,15 +94,17 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
+  verification,
   icons: {
     icon: [
-      { url: '/favicon.ico', sizes: '32x32' },
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icon-32.png', type: 'image/png', sizes: '32x32' },
       { url: '/icon-192.png', type: 'image/png', sizes: '192x192' },
       { url: '/icon-512.png', type: 'image/png', sizes: '512x512' },
     ],
-    apple: [{ url: '/icon-192.png', sizes: '192x192' }],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
   },
-  manifest: undefined,
+  manifest: '/manifest.webmanifest',
 }
 
 export const viewport: Viewport = {
@@ -128,6 +140,7 @@ export default function RootLayout({
 
         <JsonLd data={personSchema()} />
         <JsonLd data={webSiteSchema()} />
+        <Analytics />
       </body>
     </html>
   )

@@ -226,9 +226,21 @@ export function getRelatedArticles(
   limit = 2
 ): Article[] {
   const others = getPublishedArticles().filter((a) => a.slug !== article.slug)
-  const sameCategory = others.filter((a) => a.category === article.category)
-  const rest = others.filter((a) => a.category !== article.category)
-  return [...sameCategory, ...rest].slice(0, limit)
+  const currentTags = new Set(article.tags)
+
+  return others
+    .map((candidate) => ({
+      article: candidate,
+      score:
+        candidate.tags.filter((tag) => currentTags.has(tag)).length * 2 +
+        (candidate.category === article.category ? 1 : 0),
+    }))
+    .sort(
+      (a, b) =>
+        b.score - a.score || b.article.date.localeCompare(a.article.date)
+    )
+    .slice(0, limit)
+    .map(({ article: related }) => related)
 }
 
 /** Rough word count, used on the article page. */

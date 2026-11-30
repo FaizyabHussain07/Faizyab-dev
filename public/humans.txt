@@ -2,8 +2,8 @@
   HUMANS.TXT - A standard file to acknowledge the people behind a website.
   Learn more at http://humanstxt.org/
 
-  Website: https://faizyab.dev
-  Updated: 2026-10-22
+  Website: https://faizyab.me
+  Updated: 2026-11-30
 */
 
 /* TEAM */
@@ -22,7 +22,7 @@
   Title: Faizyab Hussain — AI-Focused Developer & Product Builder
   Description: Personal website and digital archive documenting the software
   I have built, the things I have written, and what I am learning along the way.
-  URL: https://www.faizyab.me
+  URL: https://faizyab.me
 
 /* TECHNOLOGY */
 
@@ -56,7 +56,7 @@
 
 /* Content */
   MDX for writing and content
-  FormSubmit for contact form
+  Same-origin contact endpoint
   JSON-LD for structured data
 
 /* THANKS */

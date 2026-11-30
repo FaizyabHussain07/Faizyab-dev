@@ -20,6 +20,7 @@ export const education: EducationEntry[] = [
     detail:
       'An ongoing bachelor\'s degree in Artificial Intelligence. This is the current academic direction of my work.',
     notes: [
+      'Started on 1 September 2026, Section A.',
       'The degree is in progress, so no completion date is published.',
     ],
   },
@@ -34,6 +35,7 @@ export const education: EducationEntry[] = [
     status: 'completed',
     detail:
       'A structured training programme in web and app development, covering the fundamentals of the interface, the server and the database, and the full workflow of taking a project from idea to deployment.',
+    result: 'Reported performance: 90%',
     notes: [
       'This was professional training, not a university degree.',
     ],
@@ -48,6 +50,7 @@ export const education: EducationEntry[] = [
     endDate: '2026-06',
     status: 'incomplete',
     detail: 'Intermediate level study in computer science.',
+    result: '63%',
     notes: [
       'The completion status of this qualification is still being confirmed, so it is listed as in progress rather than as a finished qualification.',
     ],
@@ -62,6 +65,7 @@ export const education: EducationEntry[] = [
     endDate: '2024-05',
     status: 'completed',
     detail: 'Secondary school matriculation.',
+    result: '80%',
   },
 ]
 

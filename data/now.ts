@@ -20,19 +20,19 @@ export const now = {
       title: 'Formivo',
       detail:
         'A developer-first form endpoint. I point a form that already exists on a website at a managed endpoint and the submissions arrive as leads, with a read-only dashboard a client can be given for their own form.',
-      href: '/projects/formivo',
+      href: '/products/formivo',
     },
     {
       title: 'PasteLink Pro',
       detail:
         'A no-account text sharing service with expiry, optional password protection and burn-after-read. It is live and I keep improving it.',
-      href: '/projects/paste-link-pro',
+      href: '/products/paste-link-pro',
     },
     {
       title: 'Building this website',
       detail:
         'Faizyab.me is a personal archive, a long-term record of what I have built, written and learned, rather than a page that has to be rewritten every few months.',
-      href: '/projects',
+      href: '/products',
     },
   ],
   learning: [

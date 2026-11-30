@@ -53,4 +53,4 @@ Product decisions will eventually require answering "what did this look like las
 
 In an early project I used nullable tenant columns to allow "global" rows. Every query then needed `tenant_id is null or tenant_id = $1`, and every one of those was a place to get it wrong. A separate `scope = 'global'` column with a strict check would have been clearer. Fixed it later with a rewrite, which is the usual price of cleverness.
 
-More real schemas, with the code linked from each entry, are on the [project archive](/projects).
+More real schemas, with the code linked from each entry, are on the [project archive](/products).

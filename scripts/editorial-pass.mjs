@@ -195,7 +195,6 @@ for (const { file, from, to } of edits) {
 }
 
 // List bullets: em dash -> plain dot, across every source file.
-const roots = ['app', 'components']
 function walk(dir) {
   const out = []
   if (!fs.existsSync(dir)) return out

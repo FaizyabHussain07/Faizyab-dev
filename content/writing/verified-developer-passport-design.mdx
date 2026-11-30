@@ -1,0 +1,66 @@
+---
+title: 'What would make a verified developer passport trustworthy?'
+description: 'DevPass is an idea about replacing the resume with evidence. The hard part is not the passport design; it is deciding what verification means and how it stays honest.'
+date: '2026-11-05'
+category: 'Explainers'
+tags:
+  - 'developer-tools'
+  - 'verification'
+  - 'product'
+  - 'hiring'
+published: true
+slug: 'verified-developer-passport-design'
+---
+
+A resume is a document written by the person who benefits from it. That does not make every resume dishonest. It means every claim on the page has to be taken on trust unless someone verifies it.
+
+DevPass starts from a different question: what would a developer profile look like if the important claims came with evidence attached? The public site is live, but the product behind it is still at the landing-page and waitlist stage. The design problem is worth explaining before the implementation exists.
+
+## A passport is a collection of trust signals
+
+The concept is not one score. It is a set of connected records:
+
+- verified identity;
+- a GitHub connection and repository signal;
+- a portfolio of projects;
+- skills tied to evidence;
+- assessment results;
+- a professional timeline.
+
+Each record answers a different question. Identity answers "is this the same person?" GitHub answers "what have they built?" Assessments answer "can they demonstrate a skill?" A timeline answers "what have they done over time?"
+
+Combining those signals is more useful than inventing a single number that pretends to measure a developer.
+
+## Verification has to be specific
+
+"Verified developer" is too broad to mean anything. Verification should name the claim and the method.
+
+A GitHub connection verifies control of an account. It does not prove the person wrote every commit in every repository. An assessment result verifies performance on that assessment at that time. It does not prove the person can ship a production system alone.
+
+A trustworthy passport makes those boundaries visible. It should say what was checked, when it was checked and what the check does not establish.
+
+## Evidence needs consent and revocation
+
+Developers should be able to connect a source, see what is imported and disconnect it. A profile that collects public activity forever without a clear control model is surveillance with a portfolio theme.
+
+Consent also applies to assessments and professional history. Some evidence can be public; some should be visible only to a specific employer. The product needs sharing controls before it needs more data.
+
+Revocation matters too. A disconnected GitHub account should stop feeding the passport. A corrected timeline entry should not leave a ghost record behind in every cached export.
+
+## Assessments have to measure something
+
+The easiest assessment to build is the easiest one to game. Multiple-choice questions reward pattern recognition and practice sets. A coding exercise rewards familiarity with the exercise. A take-home project rewards time.
+
+None of those is worthless, but none is a universal measure of ability. DevPass is an attempt to think in terms of evidence: role-based tasks, clear rubrics, results that a developer can learn from, and a record that an employer can interpret without pretending the number is magic.
+
+## Public profiles create pressure to perform
+
+A developer passport is public by default in the concept, which creates a familiar social problem: people optimise the profile instead of the work. A big repository count, a streak or a badge can become a target that distorts behaviour.
+
+The countermeasure is to reward substance over volume. A small number of well-explained projects can be stronger evidence than a large grid of cloned repositories. The interface should make that difference visible.
+
+## The honest starting point
+
+DevPass has a public site and an interactive passport preview. Sign-in, assessments and the dashboard are not built yet. Saying that clearly is part of the product's trust story.
+
+The long-term bet is that verification can reduce repeated effort for developers and uncertainty for employers. That only works if the passport is precise about its evidence, conservative about its claims and controlled by the person it describes.

@@ -1,0 +1,89 @@
+---
+title: 'Three roles, one database: designing role-based dashboards'
+description: 'ClinicFlow as a case study in separating administrator, doctor and receptionist experiences while keeping authorization in Firebase security rules.'
+date: '2026-10-22'
+category: 'Guides'
+tags:
+  - 'firebase'
+  - 'security'
+  - 'authorization'
+  - 'architecture'
+published: true
+slug: 'role-based-dashboards-security-rules'
+---
+
+A clinic does not have one kind of user. An administrator manages the system, a doctor handles clinical work, and a receptionist manages the front desk. ClinicFlow gives each role a dashboard, but the important design decision is not the layout. It is where the permission boundary lives.
+
+The application uses Firebase Authentication and Realtime Database security rules. That combination is useful because the rule engine sits next to the data, which makes it much harder to bypass than a hidden button.
+
+## Separate the experience from the authority
+
+The three dashboards answer different questions. The administrator needs system-level visibility, the doctor needs patients and appointments, and the receptionist needs scheduling and registration.
+
+The interface should reflect those differences. It should not, however, be the only thing enforcing them. A user who can open the doctor dashboard is not automatically allowed to write every clinical field.
+
+The rule of thumb is simple: the UI decides what is convenient; the database decides what is allowed.
+
+## Keep role data in a predictable place
+
+Rules need a reliable way to answer "what role is this user?". A common structure is a user record keyed by the authenticated UID:
+
+```json
+{
+  "users": {
+    "$uid": {
+      "role": "doctor",
+      "name": "Dr Example"
+    }
+  }
+}
+```
+
+The role should be writable only by a trusted path. If any authenticated user can edit their own role, the rest of the rule system is decorative.
+
+## Default deny, then allow the exact paths
+
+Realtime Database rules are evaluated from the root. A broad read grant at the top can make every deeper restriction irrelevant, because a shallower grant may allow the query.
+
+The safer shape is to grant access at the specific collections that need it:
+
+```json
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "patients": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'doctor'"
+    },
+    "appointments": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    }
+  }
+}
+```
+
+This is an illustrative starting point, not a complete clinical policy. Real rules need finer distinctions for registration, scheduling, prescribing and administrative overrides. The point is the structure: authenticate, resolve the role, and grant only the operation the role needs.
+
+## Test the rule, not just the screen
+
+A dashboard test can prove that a receptionist does not see the prescription button. It cannot prove that a crafted write from the browser will fail.
+
+The security test has to use the same client SDK and an unprivileged account, then attempt the forbidden operation directly. The expected result is a permission error from the database. If the write succeeds, the UI was never the boundary.
+
+ClinicFlow's three roles make this especially important. A mistake in a single-role app is bad; a mistake in a clinic application can expose data across very different responsibilities.
+
+## Audit logs need the same permissions
+
+An audit trail that every client can read is not much of an audit trail. Log records should be append-only from the client's perspective and readable only by the roles that need them.
+
+That does not mean logging everything. Log the security-relevant events: role changes, access to sensitive records, prescription generation and administrative overrides. Keep personal data out of the log unless there is a clear reason to store it.
+
+## The lesson
+
+Role-based dashboards are an interface pattern. Role-based authorization is a data-layer invariant. ClinicFlow is useful as a case study because the distinction is visible: three tailored experiences, one database, and rules that have to hold even when the interface is bypassed.

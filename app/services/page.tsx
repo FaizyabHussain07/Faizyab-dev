@@ -1,126 +1,22 @@
 import Link from 'next/link'
 
 import { JsonLd } from '@/components/content/json-ld'
-import { PageHeading } from '@/components/content/page-heading'
-import { Section } from '@/components/content/section'
+import { ArrowRightIcon, ChevronDownIcon } from '@/components/ui/icons'
+import { serviceFaqs, services } from '@/data/services'
 import { buildMetadata } from '@/lib/metadata'
-import { breadcrumbSchema, faqSchema, webPageSchema } from '@/lib/structured-data'
+import {
+  breadcrumbSchema,
+  faqSchema,
+  serviceListSchema,
+  webPageSchema,
+} from '@/lib/structured-data'
 
 export const metadata = buildMetadata({
-  title: 'Services · What I can build for you · Faizyab Hussain',
+  title: 'Services · What I can build for you',
   description:
-    'AI product development, full-stack web development, SaaS development, AI integration, business systems, modern websites, redesigns and landing pages, built by Faizyab Hussain.',
+    'Full-stack web development, SaaS product development, AI integration, APIs and backend systems, automation, and developer tools, built by Faizyab Hussain.',
   path: '/services',
 })
-
-type Service = {
-  title: string
-  description: string
-  audience: string
-  expect: string
-  href?: string
-}
-
-const services: Service[] = [
-  {
-    title: 'AI Product Development',
-    description:
-      'I build AI-powered applications, SaaS products and intelligent workflows from concept to deployment. Whether you need a standalone AI product or AI features integrated into an existing system, I handle the full development lifecycle: data pipeline design, frontend interfaces and API architecture.',
-    audience:
-      'Founders building AI products, SaaS companies adding AI features, businesses looking to automate with AI.',
-    expect:
-      'A production-ready AI application built with modern frameworks, designed for real users and real data.',
-    href: '/contact',
-  },
-  {
-    title: 'Full-Stack Web Development',
-    description:
-      'Complete web applications built with modern frameworks, from frontend interfaces to backend APIs, databases, authentication and deployment. Every application is production-ready, tested and built with scalability in mind.',
-    audience:
-      'Businesses needing custom web applications, startups building their first product, teams needing internal tools.',
-    expect:
-      'A complete application with frontend, backend, database, authentication and deployment, ready for users.',
-    href: '/contact',
-  },
-  {
-    title: 'SaaS Development',
-    description:
-      'End-to-end SaaS product development, from initial concept and MVP to a production-ready application with authentication, billing, dashboards and analytics. Built with modern, scalable architectures that grow with your product.',
-    audience:
-      'SaaS founders, startups with a product idea, businesses transitioning to subscription models.',
-    expect:
-      'A complete SaaS product with the core features needed to launch and start acquiring users.',
-  },
-  {
-    title: 'AI Integration',
-    description:
-      'Enhance existing products with practical AI capabilities, from LLM-powered content generation to intelligent data processing and automated workflows. I focus on AI features that deliver genuine value, not just novelty.',
-    audience:
-      'Existing products that could benefit from AI, businesses with data processing needs, teams wanting to automate workflows.',
-    expect:
-      'Practical AI features that improve your product and save your users time.',
-    href: '/contact',
-  },
-  {
-    title: 'Business Systems',
-    description:
-      "When off-the-shelf software doesn't fit, I build custom business systems: CRM-style tools, booking platforms, internal dashboards and workflow applications tailored to your exact requirements.",
-    audience:
-      'Businesses with unique workflows, clinics needing patient management, teams needing internal tools.',
-    expect:
-      'A custom-built system designed around your actual workflow, not forced into a generic template.',
-  },
-  {
-    title: 'Modern Website Development',
-    description:
-      'Professional, responsive websites built for conversion. Whether you need a corporate site, a local business presence or a brand showcase, every site is fast, mobile-first and designed to turn visitors into customers.',
-    audience:
-      'Businesses, startups, local brands, companies needing a professional web presence.',
-    expect:
-      'A fast, responsive, conversion-focused website that represents your brand professionally.',
-    href: '/contact',
-  },
-  {
-    title: 'Website Redesign',
-    description:
-      "Modernize outdated websites with better UX, responsive design, performance and modern frameworks. I keep what works, rebuild what doesn't and ensure the result is faster, more professional and easier to maintain.",
-    audience:
-      'Businesses with outdated websites, companies that have outgrown their current design, brands needing a refresh.',
-    expect:
-      'A modern, responsive redesign that improves user experience and performance while maintaining your brand.',
-    href: '/contact',
-  },
-  {
-    title: 'Landing Pages',
-    description:
-      'High-quality landing pages for products, startups, campaigns and businesses. Focused on conversion, with clear messaging, strong CTAs and responsive design that works on every device.',
-    audience: 'Product launches, marketing campaigns, startup MVPs, service promotion.',
-    expect: 'A focused, high-converting landing page built and deployed quickly.',
-  },
-]
-
-const faqs = [
-  {
-    question: 'What services do you offer as a full-stack developer?',
-    answer:
-      'AI product development, full-stack web applications, SaaS product development, AI integration into existing products, custom business systems, modern website development, website redesigns and landing pages.',
-  },
-  {
-    question: 'How do you start a project?',
-    answer:
-      'A short call or email thread to scope the problem, followed by a clear plan: what gets built, what it costs and when it ships. Work starts once the scope is agreed.',
-  },
-  {
-    question: 'Do you work with startups and businesses?',
-    answer:
-      'Yes. Startups building a first product, SaaS companies adding AI features, and businesses that need custom software or a better website are all regular kinds of engagements.',
-  },
-  {
-    question: 'Where are you based and do you work remotely?',
-    answer:
-      'I am based in Karachi, Pakistan and work remotely with clients anywhere. Communication happens over email, call or the tool your team already uses.',
-  },
-]
 
 export default function ServicesPage() {
   return (
@@ -130,7 +26,7 @@ export default function ServicesPage() {
           path: '/services',
           name: 'Services',
           description:
-            'What Faizyab Hussain can build: AI products, full-stack apps, SaaS, business systems and websites.',
+            'What Faizyab Hussain can build: full-stack web applications, SaaS products, AI integrations, APIs, automation and developer tools.',
         })}
       />
       <JsonLd
@@ -139,76 +35,171 @@ export default function ServicesPage() {
           { name: 'Services', path: '/services' },
         ])}
       />
-      <JsonLd data={faqSchema(faqs)} />
+      <JsonLd data={serviceListSchema()} />
+      <JsonLd data={faqSchema(serviceFaqs)} />
 
-      <div className="measure container-safe">
-        <div className="pt-12 sm:pt-16">
-          <PageHeading
-            eyebrow="Services"
-            title="What I can build for you"
-            description="AI products, full-stack apps, SaaS, business systems, websites. Every engagement ends with something deployed and usable, not a prototype."
-          />
-        </div>
+      <div className="shell px-5 py-12 sm:px-8 sm:py-16">
+        <header className="max-w-3xl">
+          <p className="eyebrow">Services</p>
+          <h1 className="mt-3 font-serif text-[2.25rem] leading-[1.05] tracking-[-0.015em] text-ink sm:text-[3rem]">
+            What I can build for you.
+          </h1>
+          <p className="mt-4 text-[1.0625rem] leading-relaxed text-ink-secondary">
+            I build complete products rather than isolated features: the
+            interface, the API, the database, the access rules and the
+            deployment. Every engagement ends with something deployed and
+            usable, not a prototype that needs another pass.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <Link href="/contact" className="btn btn-primary">
+              Start a project
+              <ArrowRightIcon className="h-4 w-4" />
+            </Link>
+            <Link href="/products" className="btn btn-secondary">
+              See the work
+            </Link>
+          </div>
+        </header>
 
-        <div className="mt-10 space-y-0">
-          {services.map((service) => (
-            <section key={service.title} className="border-b border-rule py-8 first:pt-0 last:border-b-0">
-              <h2 className="font-sans text-[1.125rem] font-semibold tracking-[-0.005em] text-ink">
-                {service.title}
-              </h2>
-              <p className="mt-3 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-secondary">
-                {service.description}
-              </p>
-
-              <div className="mt-5 grid gap-5 sm:grid-cols-2">
-                <div>
-                  <p className="eyebrow">Who it is for</p>
-                  <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-ink-secondary">
-                    {service.audience}
-                  </p>
-                </div>
-                <div>
-                  <p className="eyebrow">What to expect</p>
-                  <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-ink-secondary">
-                    {service.expect}
-                  </p>
-                </div>
+        <div className="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {services.map((service, index) => (
+            <section
+              key={service.title}
+              className="card flex flex-col p-5 sm:p-6"
+            >
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="font-mono text-[0.6875rem] tracking-[0.08em] text-ink-muted">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span className="text-[0.6875rem] uppercase tracking-[0.1em] text-ink-muted">
+                  Service
+                </span>
               </div>
 
-              {service.href ? (
-                <p className="mt-4">
-                  <Link href={service.href} className="link text-[0.9375rem]">
-                    Start a conversation
-                  </Link>
-                </p>
-              ) : null}
+              <h2 className="mt-3 font-serif text-[1.375rem] leading-snug text-ink">
+                {service.title}
+              </h2>
+              <p className="mt-2 text-[0.875rem] leading-relaxed text-ink-secondary">
+                {service.summary}
+              </p>
+
+              <div className="mt-4 border-t border-rule pt-4">
+                <p className="eyebrow">Deliverables</p>
+                <ul className="mt-2.5 space-y-2">
+                  {service.deliverables.map((item) => (
+                    <li
+                      key={item}
+                      className="flex gap-2.5 text-[0.8125rem] leading-snug text-ink"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="mt-[0.55em] h-1 w-1 shrink-0 rounded-full bg-gold"
+                      />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <ul className="mt-4 flex flex-wrap gap-1.5">
+                {service.technologies.map((technology) => (
+                  <li key={technology} className="chip">
+                    {technology}
+                  </li>
+                ))}
+              </ul>
+
+              <Link
+                href="/contact"
+                className="mt-auto inline-flex items-center gap-1.5 border-t border-rule pt-4 text-[0.8125rem] font-medium text-ink transition-colors hover:text-link"
+              >
+                Inquire about this
+                <ArrowRightIcon className="h-3.5 w-3.5" />
+              </Link>
             </section>
           ))}
         </div>
 
-        <Section title="Frequently asked questions" className="mt-12">
-          <dl className="max-w-2xl">
-            {faqs.map((faq) => (
-              <div key={faq.question} className="border-b border-rule py-4 last:border-b-0">
-                <dt className="text-[0.9375rem] font-medium text-ink">{faq.question}</dt>
-                <dd className="mt-1.5 text-[0.9375rem] leading-relaxed text-ink-secondary">
-                  {faq.answer}
-                </dd>
-              </div>
+        <section className="mt-16 grid gap-8 border-t border-rule pt-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-14">
+          <div>
+            <p className="eyebrow">How it works</p>
+            <h2 className="mt-2 font-serif text-[1.75rem] leading-tight text-ink">
+              A short, clear process
+            </h2>
+          </div>
+          <ol className="grid gap-4 sm:grid-cols-3">
+            {[
+              {
+                step: '01',
+                title: 'Scope',
+                detail:
+                  'A short email thread or call to understand the problem, the constraints and what success looks like.',
+              },
+              {
+                step: '02',
+                title: 'Build',
+                detail:
+                  'A clear plan of what gets built and when it ships, then working software in increments you can see and use.',
+              },
+              {
+                step: '03',
+                title: 'Ship',
+                detail:
+                  'Deployment, documentation and a handover that leaves you able to run the thing without me.',
+              },
+            ].map((item) => (
+              <li key={item.step} className="border-t-2 border-ink/80 pt-4">
+                <span className="font-mono text-[0.6875rem] text-ink-muted">
+                  {item.step}
+                </span>
+                <h3 className="mt-2 text-[1rem] font-semibold text-ink">
+                  {item.title}
+                </h3>
+                <p className="mt-1.5 text-[0.875rem] leading-relaxed text-ink-secondary">
+                  {item.detail}
+                </p>
+              </li>
             ))}
-          </dl>
-        </Section>
+          </ol>
+        </section>
 
-        <Section title="Start a project" className="mt-12">
-          <p className="max-w-2xl text-[1.0625rem] leading-relaxed text-ink-secondary">
-            Tell me what you are trying to build and I will tell you honestly whether I am
-            the right person for it.{' '}
-            <Link href="/contact" className="link">
-              Get in touch
-            </Link>
-            .
-          </p>
-        </Section>
+        <section className="mt-16 grid gap-8 border-t border-rule pt-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-14">
+          <div>
+            <p className="eyebrow">FAQ</p>
+            <h2 className="mt-2 font-serif text-[1.75rem] leading-tight text-ink">
+              Common questions
+            </h2>
+          </div>
+          <div className="divide-y divide-rule border-y border-rule">
+            {serviceFaqs.map((faq) => (
+              <details key={faq.question} className="group py-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[0.9375rem] font-medium text-ink [&::-webkit-details-marker]:hidden">
+                  {faq.question}
+                  <ChevronDownIcon className="h-4 w-4 shrink-0 text-ink-muted transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" />
+                </summary>
+                <p className="mt-2.5 max-w-2xl text-[0.9375rem] leading-relaxed text-ink-secondary">
+                  {faq.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-16 flex flex-col items-start justify-between gap-6 rounded-2xl border border-rule bg-card p-6 sm:flex-row sm:items-center sm:p-8">
+          <div>
+            <h2 className="font-serif text-[1.5rem] leading-tight text-ink">
+              Have something in mind?
+            </h2>
+            <p className="mt-1.5 max-w-lg text-[0.9375rem] leading-relaxed text-ink-secondary">
+              Tell me what you are trying to build, and I will tell you honestly
+              whether I am the right person for it.
+            </p>
+          </div>
+          <Link href="/contact" className="btn btn-primary shrink-0">
+            Get in touch
+            <ArrowRightIcon className="h-4 w-4" />
+          </Link>
+        </section>
       </div>
     </>
   )

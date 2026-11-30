@@ -1,0 +1,69 @@
+---
+title: 'What a lead dashboard actually needs'
+description: 'A product-focused build log on the small set of decisions that make a form submission useful: clear ownership, searchable leads, honest status, and a client view that stays read-only.'
+date: '2026-11-18'
+category: 'Build logs'
+tags:
+  - 'product'
+  - 'ux'
+  - 'saas'
+  - 'forms'
+published: true
+slug: 'formivo-lead-dashboard'
+---
+
+A form endpoint is infrastructure. A lead dashboard is where the infrastructure becomes a product. If the developer cannot find a submission, understand it and share the right view with a client, the endpoint has only moved the problem.
+
+While building [Formivo](/products/formivo), I kept the dashboard intentionally small. The goal was not to build a full CRM. It was to answer the questions a small business actually asks after a form is submitted.
+
+## Start with the job, not the table
+
+The database has rows. The user has a question: who contacted me, what do they need, and have I replied?
+
+That difference sounds obvious, but it is where most admin panels go wrong. A table with twenty columns is technically complete and practically useless. The dashboard should lead with the fields that help someone make a decision, then expose the rest on demand.
+
+For Formivo, the useful order is roughly:
+
+1. When the lead arrived.
+2. Who sent it.
+3. How to contact them.
+4. What they said.
+5. Whether anyone has acted on it.
+
+The remaining metadata belongs in a detail view, not across the top of every row.
+
+## Status is a promise to the team
+
+A lead without a status becomes a lead everybody assumes somebody else is handling. A small, explicit state model is more valuable than a complicated workflow builder.
+
+The states need to describe reality. A lead can be new, contacted, qualified, archived. The exact labels depend on the business, but the rule is the same: a status must be understandable without a meeting, and changing it must be cheap.
+
+For the client-facing side of Formivo, the dashboard is read-only by design. The client can see the leads that belong to their form, but they do not need the developer's API settings or cross-client controls. The read-only boundary is part of the product, not a missing feature.
+
+## Search should match how people remember
+
+A client rarely remembers a submission ID. They remember a name, an email domain, a phrase from the message or a date range. Search that only matches the name is search that fails the first real use.
+
+The dashboard should make those paths obvious: a text search across the meaningful fields, a date filter, and a way to narrow by form when a developer is looking across clients. The query does not need to be sophisticated. It needs to find the lead the user is thinking of.
+
+## Empty states are part of the interface
+
+A new form has no leads. A filter can have no matches. A client can open the dashboard before the first submission arrives. If those moments look like errors, the product feels broken before it has done anything wrong.
+
+A useful empty state explains what will appear and what to do next. For a new form, that might mean confirming the endpoint or sharing the page. For an empty search, it means clearing the filter. The empty state is a small piece of teaching, and it is often the first screen a customer sees.
+
+## Privacy changes the shape of the UI
+
+A lead row contains personal information. That affects more than access control. It affects how much data appears in list views, how long a search result stays on screen, what gets logged, and which details are shown in a shared client portal.
+
+The safest dashboard is not the one that displays everything. It is the one that displays what the current viewer needs, with the database enforcing the boundary underneath. Formivo's per-form grants are the structural version of that idea.
+
+## Performance is a feature of trust
+
+A dashboard that feels slow makes the data feel unreliable. The first optimizations are usually boring: paginate the list, select only the columns the view needs, index the fields used for search, and avoid loading the entire archive to render one screen.
+
+A calm, fast interface also reduces accidental actions. People click fewer buttons when they can see what each button will do.
+
+## The lesson
+
+A lead dashboard is not a database browser with a logo. It is a small decision tool. The product succeeds when a developer can find a submission, understand its context and show a client the right view without exposing anyone else's data. Everything else is secondary.

@@ -23,7 +23,7 @@ export type ProjectCategory =
 
 export type Project = {
   name: string
-  /** Stable URL segment: /projects/<slug> */
+  /** Stable URL segment: /products/<slug> */
   slug: string
   /** One-sentence description used in listings. */
   summary: string
@@ -37,8 +37,12 @@ export type Project = {
   updated?: string
   /** Technologies actually used in this project. */
   technologies: string[]
+  /** Product logo in `public/logos/`, shown in the product showcase. */
+  logo?: string
   liveUrl?: string
   repoUrl?: string
+  /** Set true to omit the Source code button even when a repository exists. */
+  hideRepoLink?: boolean
   /** Short note explaining a missing link, shown instead of a dead anchor. */
   unavailableNote?: string
   /** Additional verified links (npm package, docs, mirrors). */

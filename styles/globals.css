@@ -10,7 +10,16 @@
   --color-ink-muted: #928d84;
   --color-rule: #ddd9d0;
   --color-surface: #f0eee8;
-  --color-link: #365d50;
+  --color-card: #fdfcf8;
+  --color-link: #0d6b60;
+
+  /* Accent and gold are sampled from the Faizyab Hussain monogram. */
+  --color-accent: #0f766e;
+  --color-accent-strong: #0b5d57;
+  --color-accent-soft: #e4f1ed;
+  --color-gold: #e0ad3e;
+  --color-gold-soft: #f7ecd3;
+  --color-night: #10201d;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
     'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -155,6 +164,157 @@
     }
   }
 
+  /* The main application shell: wider than the reading column. */
+  .shell {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .shell {
+      padding-inline: 2rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .shell {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  .card {
+    border: 1px solid var(--color-rule);
+    border-radius: 1rem;
+    background-color: var(--color-card);
+  }
+
+  .logo-tile {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background-color: var(--color-night);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.95rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      color 140ms ease;
+  }
+
+  .btn-primary {
+    border-color: var(--color-ink);
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .btn-primary:hover {
+    border-color: var(--color-accent-strong);
+    background-color: var(--color-accent-strong);
+  }
+
+  .btn-secondary {
+    border-color: var(--color-rule);
+    background-color: transparent;
+    color: var(--color-ink);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--color-ink-muted);
+    background-color: var(--color-surface);
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    height: 2.25rem;
+    width: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-rule);
+    border-radius: 0.5rem;
+    color: var(--color-ink-secondary);
+    transition:
+      border-color 140ms ease,
+      background-color 140ms ease,
+      color 140ms ease;
+  }
+
+  .icon-btn:hover {
+    border-color: var(--color-ink-muted);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--color-rule);
+    border-radius: 999px;
+    padding: 0.125rem 0.55rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--color-ink-secondary);
+  }
+
+  /* Decorative article covers. No stock photography, no invented imagery. */
+  .cover {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+    background-size: 2rem 2rem;
+    mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.9), transparent 85%);
+  }
+
+  .cover-teal {
+    background:
+      radial-gradient(120% 150% at 8% 0%, #1a8a80 0%, transparent 55%),
+      linear-gradient(135deg, #0a2f2b 0%, #0f5d56 55%, #10201d 100%);
+  }
+
+  .cover-gold {
+    background:
+      radial-gradient(120% 150% at 100% 0%, #e0ad3e 0%, transparent 55%),
+      linear-gradient(135deg, #2a2416 0%, #6b5726 55%, #1d1a13 100%);
+  }
+
+  .cover-slate {
+    background:
+      radial-gradient(120% 150% at 0% 100%, #4b5a64 0%, transparent 60%),
+      linear-gradient(135deg, #1a2320 0%, #34403c 60%, #101615 100%);
+  }
+
+  .cover-ink {
+    background:
+      radial-gradient(120% 150% at 85% 10%, #3d3a33 0%, transparent 60%),
+      linear-gradient(135deg, #171714 0%, #2c2a25 60%, #111110 100%);
+  }
+
   .link {
     color: var(--color-link);
     text-decoration: underline;
@@ -201,11 +361,14 @@
     border-bottom: 1px solid var(--color-rule);
   }
 
-  /* Prevent layout breakage from content overflow on small screens. */
+  /* Prevent layout breakage from content overflow on small screens.
+     `clip` rather than `hidden`: hidden would make this element a scroll
+     container and silently break every `position: sticky` inside it. */
   .container-safe {
     width: 100%;
     box-sizing: border-box;
     overflow-x: hidden;
+    overflow-x: clip;
   }
 
   img,
@@ -213,6 +376,30 @@
   svg {
     max-width: 100%;
     height: auto;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   View transitions
+   --------------------------------------------------------------------------- */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-enter {
+  animation: page-enter 260ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: none;
   }
 }
 

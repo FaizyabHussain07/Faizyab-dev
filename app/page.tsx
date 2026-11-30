@@ -1,30 +1,39 @@
+import Image from 'next/image'
 import Link from 'next/link'
 
-import { ExternalLink } from '@/components/content/external-link'
 import { JsonLd } from '@/components/content/json-ld'
-import { ProjectRow } from '@/components/content/project-row'
-import { Section } from '@/components/content/section'
-import { WritingEmptyState } from '@/components/content/article-list'
-import { Introduction } from '@/components/profile/introduction'
-import { experience } from '@/data/experience'
-import { featuredProjects } from '@/data/projects'
+import { ProductShowcase } from '@/components/products/product-showcase'
+import {
+  ArrowRightIcon,
+  GitHubIcon,
+  LinkedInIcon,
+  MailIcon,
+  MapPinIcon,
+  XIcon,
+} from '@/components/ui/icons'
 import { profile } from '@/data/profile'
 import { getPublishedArticles } from '@/lib/content'
 import { formatDate } from '@/lib/format'
 import { buildMetadata } from '@/lib/metadata'
 import { webPageSchema } from '@/lib/structured-data'
-import { SITE } from '@/lib/site'
 
 export const metadata = buildMetadata({
   title: 'Faizyab Hussain · AI-Focused Developer & Product Builder',
   description:
-    'Faizyab Hussain is a developer and independent product builder from Karachi, Pakistan, studying Artificial Intelligence and building web applications, developer tools, and AI-powered products.',
+    'Faizyab Hussain is an AI-focused full-stack developer, independent product builder and solo SaaS founder in the making, based in Karachi, Pakistan.',
   path: '/',
+  absoluteTitle: true,
 })
 
+const socials = [
+  { label: 'GitHub', href: profile.links.github, icon: GitHubIcon },
+  { label: 'LinkedIn', href: profile.links.linkedin, icon: LinkedInIcon },
+  { label: 'X', href: profile.links.x, icon: XIcon },
+  { label: 'Email', href: profile.links.email, icon: MailIcon },
+]
+
 export default function HomePage() {
-  const articles = getPublishedArticles().slice(0, 3)
-  const recentExperience = experience.slice(0, 4)
+  const [latest] = getPublishedArticles()
 
   return (
     <>
@@ -33,152 +42,165 @@ export default function HomePage() {
           path: '/',
           name: 'Faizyab Hussain · AI-Focused Developer & Product Builder',
           description:
-            'Personal website, project archive and writing by Faizyab Hussain, an AI-focused full-stack developer based in Karachi, Pakistan.',
+            'Personal website and product archive of Faizyab Hussain, an AI-focused full-stack developer based in Karachi, Pakistan.',
         })}
       />
 
-      <div className="measure container-safe">
-        {/* Section A: introduction */}
-        <div className="py-12 sm:py-16">
-          <Introduction />
+      <div className="shell px-5 py-10 sm:px-8 sm:py-14">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10">
+          {/* Identity */}
+          <section aria-labelledby="intro-heading" className="lg:pt-1">
+            <p className="eyebrow flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="inline-block h-1.5 w-1.5 rounded-full bg-accent"
+              />
+              Portfolio · Karachi, Pakistan
+            </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.9375rem] sm:pl-32">
-            {profile.resume ? (
-              <a
-                href={profile.resume}
-                className="link"
-                download
-                aria-label="Download resume"
-              >
-                Resume
-              </a>
-            ) : null}
-            <a
-              href={SITE.resumePdf}
-              className="link font-medium"
-              aria-label="Download resume (PDF)"
-            >
-              Resume (PDF)
-            </a>
-            <ExternalLink href={profile.links.github} className="link">
-              GitHub
-            </ExternalLink>
-            <ExternalLink href={profile.links.linkedin} className="link">
-              LinkedIn
-            </ExternalLink>
-            <ExternalLink href={profile.links.email} className="link">
-              Email
-            </ExternalLink>
+            <div className="mt-6 flex items-center gap-5">
+              <div className="relative shrink-0">
+                {profile.photo ? (
+                  <Image
+                    src={profile.photo}
+                    alt={profile.photoAlt}
+                    width={112}
+                    height={112}
+                    priority
+                    sizes="112px"
+                    className="h-24 w-24 rounded-2xl border border-rule object-cover sm:h-28 sm:w-28"
+                  />
+                ) : (
+                  <span className="logo-tile h-24 w-24 rounded-2xl font-serif text-2xl text-paper sm:h-28 sm:w-28">
+                    FH
+                  </span>
+                )}
+              </div>
+
+              <div className="min-w-0">
+                <h1
+                  id="intro-heading"
+                  className="font-serif text-[2.25rem] leading-[1.02] tracking-[-0.01em] text-ink sm:text-[2.875rem]"
+                >
+                  Faizyab
+                  <br />
+                  Hussain
+                </h1>
+              </div>
+            </div>
+
+            <div className="mt-6">
+              <p className="text-[1.0625rem] font-medium text-ink">
+                {profile.role}
+              </p>
+              <p className="mt-1 text-[0.9375rem] text-ink-secondary">
+                {profile.supportingRole}
+              </p>
+            </div>
+
+            <p className="mt-5 max-w-md text-[0.9375rem] leading-relaxed text-ink-secondary">
+              I build products end to end: full-stack web applications,
+              AI-powered tools and independent SaaS. Currently studying
+              Artificial Intelligence, and shipping my own ideas in public.
+            </p>
+
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.8125rem] text-ink-secondary">
+              <span className="inline-flex items-center gap-1.5">
+                <MapPinIcon className="h-3.5 w-3.5 text-ink-muted" />
+                Karachi, Pakistan
+              </span>
+              <span aria-hidden="true" className="h-3 w-px bg-rule" />
+              <span>BS Artificial Intelligence, DUET</span>
+            </div>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link href="/contact" className="btn btn-primary">
+                Start a conversation
+                <ArrowRightIcon className="h-4 w-4" />
+              </Link>
+              <Link href="/about" className="btn btn-secondary">
+                About me
+              </Link>
+            </div>
+
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-5">
+              <ul className="flex items-center gap-2" aria-label="Profiles">
+                {socials.map(({ label, href, icon: Icon }) => (
+                  <li key={label}>
+                    <a
+                      href={href}
+                      target={href.startsWith('mailto:') ? undefined : '_blank'}
+                      rel={
+                        href.startsWith('mailto:')
+                          ? undefined
+                          : 'noreferrer noopener'
+                      }
+                      aria-label={label}
+                      title={label}
+                      className="icon-btn"
+                    >
+                      <Icon />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="flex items-center gap-4 text-[0.8125rem]">
+                <a
+                  href={profile.resume ?? '/Resume_Faizyab_Hussain.pdf'}
+                  download
+                  className="link"
+                >
+                  Resume
+                </a>
+                <Link href="/blog" className="link">
+                  Blog
+                </Link>
+              </div>
+            </div>
+
+            <p className="mt-6 font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-ink-muted">
+              Build. Ship. Learn. Repeat.
+            </p>
+          </section>
+
+          {/* Product showcase */}
+          <div>
+            <ProductShowcase />
+
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              {latest ? (
+                <Link
+                  href={`/blog/${latest.slug}`}
+                  className="card group flex flex-col justify-between p-4 transition-colors duration-200 hover:border-ink-muted"
+                >
+                  <p className="eyebrow">Latest writing</p>
+                  <p className="mt-2 line-clamp-2 font-serif text-[1.0625rem] leading-snug text-ink transition-colors group-hover:text-link">
+                    {latest.title}
+                  </p>
+                  <p className="mt-3 text-xs text-ink-muted">
+                    {formatDate(latest.date)} · {latest.minutes} min read
+                  </p>
+                </Link>
+              ) : null}
+
+              <div className="card flex flex-col justify-between p-4">
+                <p className="eyebrow">Open to</p>
+                <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-secondary">
+                  Remote opportunities, internships and collaborative product
+                  work.
+                </p>
+                <Link
+                  href="/contact"
+                  className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-ink transition-colors hover:text-link"
+                >
+                  Get in touch
+                  <ArrowRightIcon className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
-
-        {/* Section B: about */}
-        <Section id="about" title="About" action={{ label: 'More about me', href: '/about' }}>
-          <div className="max-w-2xl space-y-4 text-[1.0625rem] leading-relaxed text-ink-secondary">
-            <p>
-              I&apos;m a developer working across full-stack development and
-              AI-powered applications, and I&apos;m currently studying Artificial
-              Intelligence at Dawood University of Engineering &amp; Technology.
-            </p>
-            <p>
-              Most of what I know about building software, I learned by
-              building it: shipping small products, reading a lot of code,
-              and writing down what I found. This site is where I keep that
-              record.
-            </p>
-          </div>
-        </Section>
-
-        {/* Section C: selected projects */}
-        <Section
-          id="projects"
-          title="Selected projects"
-          action={{ label: 'View all projects', href: '/projects' }}
-        >
-          <p className="mb-6 max-w-2xl text-[0.9375rem] leading-relaxed text-ink-secondary">
-            A few of the things I have built. Each one has its own page with the
-            problem, the implementation, and what I learned. Not a showcase,
-            just the record.
-          </p>
-          <div>
-            {featuredProjects.map((project) => (
-              <ProjectRow key={project.slug} project={project} />
-            ))}
-          </div>
-        </Section>
-
-        {/* Section D: recent writing */}
-        <Section id="writing" title="Recent writing" action={{ label: 'All writing', href: '/writing' }}>
-          {articles.length === 0 ? (
-            <WritingEmptyState />
-          ) : (
-            <ol className="border-t border-rule">
-              {articles.map((article) => (
-                <li key={article.slug} className="border-b border-rule py-5">
-                  <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-                    <h3 className="font-sans text-[1.0625rem] font-semibold leading-snug tracking-[-0.005em]">
-                      <Link
-                        href={`/writing/${article.slug}`}
-                        className="text-ink underline decoration-rule decoration-1 underline-offset-[0.2em] transition-colors hover:text-link hover:decoration-link"
-                      >
-                        {article.title}
-                      </Link>
-                    </h3>
-                    <time
-                      dateTime={article.date}
-                      className="shrink-0 text-[0.8125rem] text-ink-muted"
-                    >
-                      {formatDate(article.date)}
-                    </time>
-                  </div>
-                  <p className="mt-2 max-w-xl text-[0.9375rem] leading-relaxed text-ink-secondary">
-                    {article.description}
-                  </p>
-                  <p className="mt-2 text-[0.8125rem] text-ink-muted">
-                    {article.category} · {article.minutes} min read
-                  </p>
-                </li>
-              ))}
-            </ol>
-          )}
-        </Section>
-
-        {/* Section E: experience preview */}
-        <Section id="work" title="Experience" action={{ label: 'Full history', href: '/work' }}>
-          <div className="max-w-2xl space-y-5">
-            {recentExperience.map((entry) => (
-              <div key={entry.id} className="border-b border-rule pb-5 last:border-b-0 last:pb-0">
-                <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-                  <h3 className="font-sans text-[1.0625rem] font-semibold leading-snug tracking-[-0.005em] text-ink">
-                    {entry.organization}
-                    <span className="text-ink-secondary"> · {entry.role}</span>
-                  </h3>
-                  <p className="shrink-0 text-[0.8125rem] text-ink-muted">
-                    {entry.period}
-                  </p>
-                </div>
-                <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-secondary">
-                  {entry.summary}
-                </p>
-              </div>
-            ))}
-          </div>
-        </Section>
-
-        {/* Closing */}
-        <Section id="contact">
-          <div className="max-w-2xl">
-            <p className="text-[1.0625rem] leading-relaxed text-ink-secondary">
-              Thanks for stopping by. If you&apos;re building something interesting,
-              have a question, or simply want to connect, feel free to reach out.
-            </p>
-            <p className="mt-4">
-              <Link href="/contact" className="link text-[1.0625rem]">
-                Get in touch
-              </Link>
-            </p>
-          </div>
-        </Section>
       </div>
     </>
   )

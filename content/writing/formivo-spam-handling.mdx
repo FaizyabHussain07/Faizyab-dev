@@ -1,0 +1,87 @@
+---
+title: 'Handling spam on a public form endpoint without losing real leads'
+description: 'A practical, layered approach to form spam: honeypots, timing, validation, rate limits and signals that reduce abuse without rejecting real submissions.'
+date: '2026-11-22'
+category: 'Engineering notes'
+tags:
+  - 'security'
+  - 'forms'
+  - 'api'
+  - 'product'
+published: true
+slug: 'formivo-spam-handling'
+---
+
+A public form endpoint is an invitation to the entire internet. Most submissions will be genuine. A predictable minority will be bots, and a small number will be humans trying to use the endpoint for something it was not built for.
+
+The worst anti-spam system is the one that throws away a real lead to avoid a fake one. That trade-off shapes how I think about [Formivo](/products/formivo).
+
+## Treat spam as a set of signals
+
+No single signal identifies spam reliably. A non-browser user agent might be a bot, but it might also be a server-side integration. A fast submission might be automated, but an autofilled password manager can also produce a fast one. An unexpected origin might be a cross-site post, but it might be a legitimate embed.
+
+A layered system combines weak signals instead of worshipping one strong-looking signal:
+
+- a hidden honeypot field;
+- elapsed time between rendering and submitting;
+- request size and field counts;
+- rate limits per form and per source;
+- repeated payloads;
+- origin information as context, not proof.
+
+The endpoint can score or classify the request. The important part is that each signal has a known failure mode.
+
+## Honeypots work because bots are literal
+
+A field that is hidden from humans and left empty on a real submission is cheap and surprisingly useful:
+
+```html
+<div aria-hidden="true" style="position:absolute;left:-9999px">
+  <label>Leave this field empty</label>
+  <input name="company_website" tabindex="-1" autocomplete="off" />
+</div>
+```
+
+A bot that fills every input announces itself. A human using a password manager will not see the field. The check should be server-side, and the response should look normal so the bot cannot learn the rule by inspecting the result.
+
+The field name and placement can change. The principle is stable: give automation an obvious target that has no legitimate purpose.
+
+## Timing is a hint, not a gate
+
+Some forms are submitted in under a second. Some real users are fast, especially on mobile with autofill. A time check that rejects everything below two seconds is a good way to lose the people you wanted.
+
+A safer design uses timing as one input: very fast submissions are suspicious, not automatically invalid. Combine them with a filled honeypot, an impossible payload or a rate-limit violation before taking action.
+
+## Validate the envelope, preserve the payload
+
+An endpoint that accepts existing forms cannot reject a submission because an undocumented field arrived. It can still impose a controlled boundary:
+
+```ts
+import { z } from 'zod'
+
+const submissionSchema = z
+  .object({
+    name: z.string().trim().min(1).max(120),
+    email: z.string().email().max(254),
+    message: z.string().max(10_000),
+  })
+  .passthrough()
+```
+
+`passthrough()` keeps additional fields as data. The explicit fields still have limits. This is the difference between validating a contract and guessing what a third-party form must contain.
+
+## Rate limits need a graceful failure mode
+
+A public endpoint can receive more traffic than any individual visitor should produce. The limit should be scoped, observable and safe to hit. A real user who submits twice by accident should see a clear retry response, not a broken form.
+
+In distributed environments, the counter usually belongs in a shared store rather than process memory. The key should include the form identifier, because a busy form should not make every other form on the platform look abusive.
+
+## Keep an audit trail without keeping secrets
+
+Log the decision, not the entire payload by default. A useful record contains the form, the timestamp, the reason code and a request identifier. That is enough to investigate a spike without turning the logs into a second database of personal information.
+
+When a submission is rejected, store a reason the developer can understand. "Blocked" is not a diagnosis. "Honeypot filled" or "rate limit exceeded" is.
+
+## The lesson
+
+Form spam is not solved by one clever rule. It is managed by a layered system that understands its own false positives. For Formivo, compatibility is the point: reject obvious abuse, stay useful to ordinary forms, and never make a real lead pay for a bot's mistake.

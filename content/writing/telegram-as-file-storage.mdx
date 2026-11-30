@@ -1,0 +1,77 @@
+---
+title: 'Using Telegram as a file store for TeleCloud'
+description: 'What the Telegram Bot API gives a personal cloud drive, what it does not, and why TeleCloud keeps PostgreSQL metadata separate from the file bytes in a private channel.'
+date: '2026-11-11'
+category: 'Engineering notes'
+tags:
+  - 'telegram'
+  - 'storage'
+  - 'api'
+  - 'product'
+published: true
+slug: 'telegram-as-file-storage'
+---
+
+TeleCloud starts with an unusual storage decision: the file bytes live in a private Telegram channel, while PostgreSQL stores the metadata that turns those files into a drive.
+
+It is not the choice I would make for every product. It is the choice that fits TeleCloud's constraint: reuse storage the user already controls instead of asking them to hand their files to another storage provider.
+
+## A chat API is not a file system
+
+The Bot API can receive and send files. It does not give you folders, permissions, search, previews or a coherent desktop experience. That gap is the product.
+
+TeleCloud puts a familiar drive interface around the channel: upload, organise, search, preview and share. PostgreSQL holds the file record, folder tree, ownership and sharing metadata. Telegram holds the bytes. The user should never have to think about the split.
+
+## Store the metadata you actually need
+
+A useful file record is more than a URL. It needs an owner, a folder, a display name, a size, a MIME type, a timestamp and the Telegram identifiers used to retrieve the content.
+
+A simplified model looks like this:
+
+```sql
+create table files (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null,
+  folder_id uuid,
+  name text not null,
+  size_bytes bigint not null,
+  mime_type text,
+  telegram_file_id text not null,
+  telegram_file_unique_id text,
+  created_at timestamptz not null default now()
+);
+```
+
+The Telegram file ID is what the bot uses to fetch the file. The unique ID is a more stable identity to keep alongside it. Treat both as integration data, not as the primary key of the product.
+
+## Keep credentials on the server
+
+The bot token is a credential. It belongs in server-side environment configuration, never in a browser bundle. Every read and write goes through the application, which also means the browser never talks to the storage channel directly.
+
+That server boundary is useful for more than secrecy. It is where ownership checks, sharing rules and audit logging live.
+
+## Large uploads need a real progress model
+
+A chat API was not designed to be a resumable object store. Large uploads have to be chunked through the available API limits, and the client needs to know whether the whole file arrived.
+
+The important states are not just "uploading" and "done". A robust flow tracks:
+
+- the local file being uploaded;
+- the chunk that was acknowledged;
+- whether the server has created the metadata row;
+- whether a retry is safe;
+- what the user should do if the connection disappears.
+
+The worst outcome is an orphaned file in the channel with no corresponding database row, or a row that points to content that never arrived. The upload and metadata operations need a recovery strategy, not just a spinner.
+
+## Retrieval is part of the design
+
+Uploading a file is only half the story. The drive has to download it again, often from a phone with a slow connection. That means streaming where possible, sensible content types, clear error states and a UI that does not pretend a small thumbnail proves the file is intact.
+
+Preview is another boundary. Some formats can be rendered safely in the browser; others should be downloaded. The storage backend should not decide what the product can safely render.
+
+## The channel is an implementation detail
+
+The most important lesson from TeleCloud is not technical. It is that an unusual backend only works when the surrounding product is genuinely good.
+
+A user does not want "Telegram-powered cloud storage". They want to upload a file, find it next week and share it with one person. Telegram is the storage decision. The drive is the product.

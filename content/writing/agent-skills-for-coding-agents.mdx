@@ -1,0 +1,95 @@
+---
+title: 'Agent Skills for coding agents: a practical guide'
+description: 'What Agent Skills add to coding agents, how SKILL.md and reference files work together, and why the official Formivo skill is a useful real-world example.'
+date: '2026-11-30'
+category: 'Guides'
+tags:
+  - 'ai'
+  - 'agents'
+  - 'developer-experience'
+  - 'product'
+published: true
+slug: 'agent-skills-for-coding-agents'
+---
+
+A coding agent can write a form integration from memory. It can also invent an endpoint, add an API key that does not exist, replace a carefully designed form, and report success without testing the request. The difference is not intelligence. It is context.
+
+Agent Skills are a way to package the context a specific integration needs: the product contract, the workflow, the security rules, the framework differences, and the point where the agent must stop and ask.
+
+The official [Formivo Agent Skill](https://github.com/FormivoDev/skills) is a useful example because it documents a real product with sharp boundaries.
+
+## What a skill adds
+
+A general-purpose agent already knows HTML, React, TypeScript, and HTTP. It does not automatically know:
+
+- which Formivo endpoint is valid;
+- that the public endpoint has no API key;
+- which content types are accepted;
+- how HTML redirects differ from JSON submissions;
+- which errors are safe to retry;
+- what Formivo deliberately does not provide.
+
+A skill turns those product-specific facts into instructions the agent can load before editing. It reduces the gap between "this looks reasonable" and "this matches the actual system."
+
+## SKILL.md is the entry point
+
+The Formivo repository starts with `formivo/SKILL.md`. That file explains what the skill does, when to use it, the non-negotiable rules, the mandatory workflow, and a completion checklist.
+
+The important design choice is that `SKILL.md` is not the whole manual. It contains enough information to guide the task and points to deeper references when needed.
+
+That matters because agents do not need every detail for every request. Connecting a plain HTML form should not require loading the PHP proxy guide. Debugging a `429` should not require rereading the React example.
+
+## References provide progressive disclosure
+
+The repository separates detailed material into focused files:
+
+```text
+formivo/
+├── SKILL.md
+└── references/
+    ├── endpoint-and-payload.md
+    ├── integration-workflow.md
+    ├── security-rules.md
+    ├── validation-and-errors.md
+    ├── redirect-handling.md
+    ├── testing-and-verification.md
+    ├── troubleshooting.md
+    ├── frameworks/
+    └── examples/
+```
+
+This is progressive disclosure: start with the workflow, then load only the reference that answers the current question.
+
+It also makes the skill easier to maintain. A change to quota handling belongs in the error reference and troubleshooting guide. It should not force a rewrite of the installation instructions.
+
+## Formivo is a strong case study
+
+Most integrations are not dangerous because the HTTP request is difficult. They are dangerous because the agent fills missing product knowledge with plausible defaults.
+
+The Formivo skill refuses to guess. It requires the real Form ID, preserves the existing form, uses the verified endpoint contract, and says clearly that Formivo has no public read API, file storage, submission emails, or webhooks in the current release.
+
+Those limitations are as valuable as the features. A skill that says "this product does not do that" prevents an agent from building an imaginary workaround.
+
+## Where skills fit in the workflow
+
+A skill is most useful between the request and the implementation:
+
+1. The developer describes the outcome.
+2. The agent loads the relevant skill.
+3. The skill tells the agent what to inspect and what not to assume.
+4. The agent implements against a verified contract.
+5. The checklist defines what "done" means.
+
+That is different from a snippet library. A snippet shows one implementation. A skill describes how to make the decision in the project in front of you.
+
+## Skills do not remove responsibility
+
+A skill cannot compensate for an unreviewed change. The agent still needs to read the code, preserve existing behaviour, test safely, and report what was and was not verified.
+
+The best skill makes those responsibilities explicit. The Formivo skill even forbids real production submissions without permission, which is a useful reminder that a technically valid request can still have unwanted side effects.
+
+## The lesson
+
+Agent Skills are product documentation that an agent can execute. Their value comes from boundaries, not length: what to inspect, what to preserve, which facts are verified, and when to stop.
+
+The [Formivo Agent Skill](https://github.com/FormivoDev/skills) is a practical example of that approach applied to [Formivo](/products/formivo), a hosted form backend where compatibility and honesty matter more than a clever integration.

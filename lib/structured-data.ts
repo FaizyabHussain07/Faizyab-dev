@@ -1,5 +1,6 @@
 import type { Project } from '@/lib/types'
 import { profile } from '@/data/profile'
+import { services } from '@/data/services'
 import { SITE, SITE_URL } from '@/lib/site'
 
 /**
@@ -20,7 +21,7 @@ export function personSchema() {
     description: profile.bio,
     jobTitle: profile.role,
     email: `mailto:${profile.email}`,
-    image: `${SITE_URL}/images/profile-placeholder.svg`,
+    image: `${SITE_URL}/images/faizyab-image.jpg`,
     address: {
       '@type': 'PostalAddress',
       addressLocality: profile.location.city,
@@ -47,17 +48,12 @@ export function webSiteSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    '@id': `${SITE_URL}#website`,
+    '@id': `${SITE_URL}/#website`,
     url: SITE_URL,
     name: SITE.name,
     description: SITE.description,
     inLanguage: SITE.language,
-    publisher: { '@id': `${SITE_URL}#person` },
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/?q={search_term_string}` },
-      'query-input': 'required name=search_term_string',
-    },
+    publisher: { '@id': `${SITE_URL}/#person` },
   }
 }
 
@@ -65,14 +61,16 @@ export function webPageSchema({
   path,
   name,
   description,
+  type = 'WebPage',
 }: {
   path: string
   name: string
   description: string
+  type?: 'WebPage' | 'ProfilePage' | 'ContactPage' | 'CollectionPage'
 }) {
   return {
     '@context': 'https://schema.org',
-    '@type': 'WebPage',
+    '@type': type,
     '@id': `${SITE_URL}${path}#webpage`,
     url: `${SITE_URL}${path}`,
     name,
@@ -80,6 +78,59 @@ export function webPageSchema({
     isPartOf: { '@id': `${SITE_URL}#website` },
     about: { '@id': `${SITE_URL}#person` },
     inLanguage: SITE.language,
+  }
+}
+
+export function itemListSchema({
+  path,
+  name,
+  description,
+  items,
+}: {
+  path: string
+  name: string
+  description: string
+  items: { name: string; description?: string; path: string }[]
+}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    '@id': `${SITE_URL}${path}#list`,
+    name,
+    description,
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': 'WebPage',
+        name: item.name,
+        description: item.description,
+        url: `${SITE_URL}${item.path}`,
+      },
+    })),
+  }
+}
+
+export function serviceListSchema() {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    '@id': `${SITE_URL}/services#services`,
+    name: 'Development services',
+    itemListElement: services.map((service, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': 'Service',
+        name: service.title,
+        description: service.summary,
+        provider: { '@id': `${SITE_URL}/#person` },
+        areaServed: {
+          '@type': 'Place',
+          name: 'Worldwide, remote',
+        },
+      },
+    })),
   }
 }
 
@@ -142,6 +193,12 @@ export function articleSchema({
     dateModified: updatedAt ?? date,
     author: { '@id': `${SITE_URL}/#person` },
     publisher: { '@id': `${SITE_URL}/#person` },
+    image: {
+      '@type': 'ImageObject',
+      url: `${SITE_URL}${SITE.ogImage}`,
+      width: 1200,
+      height: 630,
+    },
     keywords: keywords.join(', '),
     inLanguage: SITE.language,
     isAccessibleForFree: true,
@@ -164,6 +221,8 @@ export function softwareApplicationSchema(project: Project) {
     applicationCategory: 'WebApplication',
     operatingSystem: 'Any',
     author: { '@id': `${SITE_URL}/#person` },
-    ...(project.repoUrl ? { codeRepository: project.repoUrl } : {}),
+    ...(project.repoUrl && !project.hideRepoLink
+      ? { codeRepository: project.repoUrl }
+      : {}),
   }
 }

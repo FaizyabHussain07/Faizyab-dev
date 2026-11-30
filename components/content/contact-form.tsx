@@ -2,172 +2,157 @@
 
 import { useRef, useState } from 'react'
 
-type SelectOption = { value: string; label: string; disabled?: boolean }
+import { profile } from '@/data/profile'
+import { services } from '@/data/services'
+import { ArrowRightIcon } from '@/components/ui/icons'
 
-interface ButtonField {
-  name: string
-  label: string
-  type: 'text' | 'email' | 'url'
-  placeholder: string
-  required: boolean
-  description?: string
-}
+type FieldName = 'name' | 'email' | 'subject' | 'message'
+type FieldErrors = Partial<Record<FieldName, string>>
 
-interface SelectField {
-  name: string
-  label: string
-  type: 'select'
-  options: SelectOption[]
-  required: boolean
-}
+type Status =
+  | { kind: 'idle' }
+  | { kind: 'sending' }
+  | { kind: 'sent' }
+  | { kind: 'error'; message: string }
 
-interface TextareaField {
-  name: string
-  label: string
-  type: 'textarea'
-  placeholder: string
-  required: boolean
-  description?: string
-}
-
-type Field = ButtonField | SelectField | TextareaField
-
-const FIELDS: Field[] = [
-  {
-    name: 'name',
-    label: 'Name',
-    description: 'Your full name',
-    type: 'text',
-    placeholder: 'Name',
-    required: true,
-  },
-  {
-    name: 'email',
-    label: 'Email',
-    type: 'email',
-    placeholder: 'you@company.com',
-    required: true,
-  },
-  {
-    name: 'company',
-    label: 'Company / Business',
-    type: 'text',
-    placeholder: 'e.g. Acme Corp',
-    required: false,
-  },
-  {
-    name: 'website',
-    label: 'Website',
-    type: 'url',
-    placeholder: 'https://',
-    required: false,
-  },
-  {
-    name: 'project_type',
-    label: 'Project type',
-    type: 'select',
-    options: [
-      { value: '', label: 'Choose one', disabled: true },
-      { value: 'poc', label: 'Proof of concept' },
-      { value: 'mvp', label: 'MVP / beta' },
-      { value: 'production', label: 'Production product' },
-      { value: 'redesign', label: 'Redesign or refresh' },
-      { value: 'audit', label: 'Audit or consulting' },
-    ],
-    required: false,
-  },
-  {
-    name: 'budget',
-    label: 'Budget range',
-    type: 'select',
-    options: [
-      { value: '', label: 'Prefer not to say', disabled: true },
-      { value: 'small', label: 'Under $5k' },
-      { value: 'medium', label: '$5k–$20k' },
-      { value: 'large', label: '$20k+' },
-      { value: 'not-sure', label: 'Not sure yet' },
-    ],
-    required: false,
-  },
-  {
-    name: 'message',
-    label: 'Message',
-    type: 'textarea',
-    placeholder: 'Tell me about your project, goals and any technical requirements.',
-    required: true,
-  },
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const serviceOptions = [
+  'General enquiry',
+  ...services.map((service) => service.title),
+  'Something else',
 ]
 
-interface ContactFormState {
-  sending: boolean
-  sent: boolean
-  error: string | null
+function validate(data: FormData): FieldErrors {
+  const errors: FieldErrors = {}
+  const name = String(data.get('name') ?? '').trim()
+  const email = String(data.get('email') ?? '').trim()
+  const subject = String(data.get('subject') ?? '').trim()
+  const message = String(data.get('message') ?? '').trim()
+
+  if (name.length < 2) errors.name = 'Please enter your name.'
+  if (!EMAIL_PATTERN.test(email)) errors.email = 'Please enter a valid email address.'
+  if (subject.length < 3) errors.subject = 'Please add a short subject.'
+  if (message.length < 10) {
+    errors.message = 'Please write at least a sentence or two.'
+  }
+
+  return errors
 }
 
 export function ContactForm() {
-  const [state, setState] = useState<ContactFormState>({
-    sending: false,
-    sent: false,
-    error: null,
-  })
+  const [status, setStatus] = useState<Status>({ kind: 'idle' })
+  const [errors, setErrors] = useState<FieldErrors>({})
   const formRef = useRef<HTMLFormElement>(null)
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function clearError(name: FieldName) {
+    setErrors((previous) => {
+      if (!previous[name]) return previous
+      const next = { ...previous }
+      delete next[name]
+      return next
+    })
+  }
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setState((s) => ({ ...s, sending: true, error: null }))
+    if (status.kind === 'sending') return
 
     const form = event.currentTarget
     const data = new FormData(form)
+    const found = validate(data)
+    setErrors(found)
 
-    for (const [key, value] of data.entries()) {
-      if (value === '') data.delete(key)
+    const firstError = (
+      ['name', 'email', 'subject', 'message'] as FieldName[]
+    ).find((field) => found[field])
+
+    if (firstError) {
+      const element = form.elements.namedItem(firstError)
+      if (element instanceof HTMLElement) element.focus()
+      return
     }
 
-    fetch('https://formsubmit.co/ajax/faizyabdev@gmail.com', {
-      method: 'POST',
-      body: data,
-      headers: { Accept: 'application/json' },
-    })
-      .then((response) => response.json())
-      .then((json) => {
-        if (json && typeof json === 'object' && 'error' in json) {
-          setState(() => ({
-            sending: false,
-            sent: false,
-            error:
-              typeof json.error === 'string'
-                ? json.error
-                : 'Something went wrong. Please email me directly.',
-          }))
-          return
-        }
-        setState({ sending: false, sent: true, error: null })
+    setStatus({ kind: 'sending' })
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        body: data,
+        headers: { Accept: 'application/json' },
       })
-      .catch(() => {
-        setState(() => ({
-          sending: false,
-          sent: false,
-          error:
-            'Could not reach the form service. Please email me directly at faizyabdev@gmail.com.',
-        }))
+
+      const json: unknown = await response.json().catch(() => null)
+      const payload =
+        json && typeof json === 'object'
+          ? (json as Record<string, unknown>)
+          : null
+
+      const succeeded =
+        response.ok &&
+        payload !== null &&
+        (payload.success === 'true' || payload.success === true)
+
+      if (!succeeded) {
+        const message =
+          payload && typeof payload.message === 'string'
+            ? payload.message
+            : 'The form service did not accept the message.'
+        setStatus({
+          kind: 'error',
+          message: `${message} You can also email me directly at ${profile.email}.`,
+        })
+        return
+      }
+
+      setStatus({ kind: 'sent' })
+    } catch {
+      setStatus({
+        kind: 'error',
+        message: `Could not reach the form service. Please email me directly at ${profile.email}.`,
       })
+    }
   }
 
-  if (state.sent) {
+  function reset() {
+    formRef.current?.reset()
+    setErrors({})
+    setStatus({ kind: 'idle' })
+  }
+
+  if (status.kind === 'sent') {
     return (
       <div
         role="status"
         aria-live="polite"
-        className="rounded-sm border border-rule bg-surface px-4 py-5 text-[0.9375rem] text-ink"
+        className="flex h-full flex-col justify-center py-6"
       >
-        <p>Thanks. Your message has been sent. I will get back to you when I can.</p>
+        <span
+          aria-hidden="true"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-rule bg-paper text-ink"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-5 w-5"
+          >
+            <path d="m4 12.5 5 5L20 6.5" />
+          </svg>
+        </span>
+        <h3 className="mt-4 font-serif text-[1.375rem] text-ink">
+          Message sent.
+        </h3>
+        <p className="mt-2 max-w-sm text-[0.9375rem] leading-relaxed text-ink-secondary">
+          Thank you for writing. I will reply to the email address you left when
+          I can.
+        </p>
         <button
           type="button"
-          onClick={() => {
-            setState({ sending: false, sent: false, error: null })
-            formRef.current?.reset()
-          }}
-          className="mt-3 text-[0.8125rem] underline underline-offset-[0.2em] hover:text-link"
+          onClick={reset}
+          className="mt-5 inline-flex w-fit items-center text-[0.8125rem] font-medium text-ink underline decoration-rule underline-offset-4 transition-colors hover:text-link"
         >
           Send another message
         </button>
@@ -178,132 +163,182 @@ export function ContactForm() {
   return (
     <form
       ref={formRef}
-      action="https://formsubmit.co/faizyabdev@gmail.com"
+      action="/api/contact"
       method="POST"
       onSubmit={handleSubmit}
-      className="space-y-4"
       noValidate
-      data-form-submit="true"
+      className="space-y-4"
     >
       <input
         type="text"
         name="_honeypot"
         autoComplete="off"
-        className="border-0 clip-[rect(0_0_0_0)] h-0 w-0 p-0 absolute -z-20"
         tabIndex={-1}
+        aria-hidden="true"
+        className="absolute -z-20 h-0 w-0 overflow-hidden border-0 p-0"
       />
-      <input type="hidden" name="_captcha" value="false" />
 
-      {FIELDS.map((field) => {
-        if (field.type === 'textarea') {
-          const { name, label, required, description, placeholder } = field
-          return (
-            <div key={name} className="group">
-              <label
-                htmlFor={name}
-                className="block text-[0.9375rem] font-medium text-ink"
-              >
-                {label}
-                {required ? (
-                  <span className="text-ink-muted"> (required)</span>
-                ) : null}
-              </label>
-              {description ? (
-                <p className="mt-1 text-[0.875rem] text-ink-muted">{description}</p>
-              ) : null}
-              <textarea
-                id={name}
-                name={name}
-                rows={6}
-                required={required}
-                placeholder={placeholder}
-                className="mt-1.5 block min-h-[9rem] resize-y rounded-sm border border-rule bg-transparent px-3 py-2 text-[0.9375rem] text-ink placeholder:text-ink-muted focus:border-link focus:outline-none w-full"
-              />
-            </div>
-          )
-        }
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field
+          name="name"
+          label="Name"
+          type="text"
+          placeholder="Your name"
+          autoComplete="name"
+          error={errors.name}
+          onClear={() => clearError('name')}
+        />
+        <Field
+          name="email"
+          label="Email"
+          type="email"
+          placeholder="you@example.com"
+          autoComplete="email"
+          error={errors.email}
+          onClear={() => clearError('email')}
+        />
+      </div>
 
-        if (field.type === 'select') {
-          const { name, label, required, options } = field
-          return (
-            <div key={name} className="group">
-              <label
-                htmlFor={name}
-                className="block text-[0.9375rem] font-medium text-ink"
-              >
-                {label}
-                {required ? (
-                  <span className="text-ink-muted"> (required)</span>
-                ) : null}
-              </label>
-              <select
-                id={name}
-                name={name}
-                required={required}
-                className="mt-1.5 block w-full rounded-sm border border-rule bg-transparent px-3 py-2 text-[0.9375rem] text-ink focus:border-link focus:outline-none"
-              >
-                {options.map((option) => (
-                  <option
-                    key={option.value}
-                    value={option.value}
-                    disabled={option.disabled}
-                  >
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )
-        }
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label
+            htmlFor="service"
+            className="block text-[0.8125rem] font-medium text-ink"
+          >
+            Service <span className="font-normal text-ink-muted">(optional)</span>
+          </label>
+          <select
+            id="service"
+            name="service"
+            defaultValue=""
+            className="mt-1.5 block w-full rounded-lg border border-rule bg-paper px-3 py-2.5 text-[0.9375rem] text-ink focus:border-link focus:outline-none focus:ring-2 focus:ring-accent-soft"
+          >
+            <option value="" disabled>
+              Select a service
+            </option>
+            {serviceOptions.map((service) => (
+              <option key={service} value={service}>
+                {service}
+              </option>
+            ))}
+          </select>
+        </div>
+        <Field
+          name="subject"
+          label="Subject"
+          type="text"
+          placeholder="What is this about?"
+          error={errors.subject}
+          onClear={() => clearError('subject')}
+        />
+      </div>
 
-        const { name, label, type, required, description, placeholder } = field
-        return (
-          <div key={name} className="group">
-            <label
-              htmlFor={name}
-              className="block text-[0.9375rem] font-medium text-ink"
-            >
-              {label}
-              {required ? (
-                <span className="text-ink-muted"> (required)</span>
-              ) : null}
-            </label>
-            {description ? (
-              <p className="mt-1 text-[0.875rem] text-ink-muted">{description}</p>
-            ) : null}
-            <input
-              id={name}
-              name={name}
-              type={type}
-              required={required}
-              placeholder={placeholder}
-              className="mt-1.5 block w-full rounded-sm border border-rule bg-transparent px-3 py-2 text-[0.9375rem] text-ink placeholder:text-ink-muted focus:border-link focus:outline-none"
-            />
-          </div>
-        )
-      })}
+      <div>
+        <label
+          htmlFor="message"
+          className="block text-[0.8125rem] font-medium text-ink"
+        >
+          Message
+        </label>
+        <textarea
+          id="message"
+          name="message"
+          rows={6}
+          placeholder="Tell me what you are working on, or what you would like to discuss."
+          aria-invalid={errors.message ? true : undefined}
+          aria-describedby={errors.message ? 'message-error' : undefined}
+          onInput={() => clearError('message')}
+          className={`mt-1.5 block min-h-[8.5rem] w-full resize-y rounded-lg border bg-paper px-3 py-2.5 text-[0.9375rem] text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-accent-soft ${
+            errors.message ? 'border-ink' : 'border-rule focus:border-link'
+          }`}
+        />
+        {errors.message ? (
+          <p id="message-error" className="mt-1.5 text-xs font-medium text-ink">
+            {errors.message}
+          </p>
+        ) : null}
+      </div>
 
-      {state.error ? (
+      {status.kind === 'error' ? (
         <p
           role="alert"
-          className="rounded-sm border border-ink-muted bg-surface/60 px-3 py-2 text-[0.875rem] text-ink-secondary"
+          className="rounded-lg border border-ink-muted bg-surface px-3.5 py-3 text-[0.8125rem] leading-relaxed text-ink-secondary"
         >
-          {state.error}
+          {status.message}
         </p>
       ) : null}
 
-      <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
         <button
           type="submit"
-          disabled={state.sending}
-          className="inline-flex items-center justify-center rounded-sm border border-link bg-link px-5 py-2 text-[0.9375rem] text-paper transition-colors hover:bg-link/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+          disabled={status.kind === 'sending'}
+          className="btn btn-primary group min-w-[9rem] w-full justify-center sm:w-auto"
         >
-          {state.sending ? 'Sending…' : 'Send message'}
+          {status.kind === 'sending' ? (
+            <>
+              <span
+                aria-hidden="true"
+                className="mr-0.5 inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-paper/30 border-t-paper motion-reduce:animate-none"
+              />
+              Sending
+            </>
+          ) : (
+            <>
+              Message
+              <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" />
+            </>
+          )}
         </button>
-        <span className="text-[0.8125rem] text-ink-muted">
-          Messages go straight to my inbox. No account needed.
-        </span>
       </div>
     </form>
+  )
+}
+
+function Field({
+  name,
+  label,
+  type,
+  placeholder,
+  autoComplete,
+  error,
+  onClear,
+}: {
+  name: FieldName
+  label: string
+  type: 'text' | 'email'
+  placeholder: string
+  autoComplete?: string
+  error?: string
+  onClear: () => void
+}) {
+  const errorId = `${name}-error`
+
+  return (
+    <div>
+      <label
+        htmlFor={name}
+        className="block text-[0.8125rem] font-medium text-ink"
+      >
+        {label}
+      </label>
+      <input
+        id={name}
+        name={name}
+        type={type}
+        placeholder={placeholder}
+        autoComplete={autoComplete}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        onInput={onClear}
+        className={`mt-1.5 block w-full rounded-lg border bg-paper px-3 py-2.5 text-[0.9375rem] text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-accent-soft ${
+          error ? 'border-ink' : 'border-rule focus:border-link'
+        }`}
+      />
+      {error ? (
+        <p id={errorId} className="mt-1.5 text-xs font-medium text-ink">
+          {error}
+        </p>
+      ) : null}
+    </div>
   )
 }
