@@ -66,7 +66,12 @@ export async function POST(request: Request) {
       {
         method: 'POST',
         body: outbound,
-        headers: { Accept: 'application/json' },
+        headers: {
+          Accept: 'application/json',
+          // FormSubmit rejects server-side requests that lack a browser origin
+          Origin: 'https://faizyab.me',
+          Referer: 'https://faizyab.me/contact',
+        },
         cache: 'no-store',
         signal: AbortSignal.timeout(15000),
       }
